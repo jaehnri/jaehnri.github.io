@@ -8,6 +8,14 @@
   margin-bottom: 80px;
 }
 
+/* Small laptops: less empty space, so that the song fits on the screen */
+@media (min-width: 681px) and (max-height: 780px) {
+  #nav {
+    padding-top: 48px;
+    margin-bottom: 48px;
+  }
+}
+
 #nav a {
   color: black;
 }
