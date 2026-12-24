@@ -1,6 +1,5 @@
-// Every few artists, the queue line does one of these acts to get people's attention.
+// Between the artists, the queue line does one of these acts to get people's attention.
 const acts = [walkCapital, flipLine, walkCat, runLights];
-const artistsPerAct = 2;
 const rainbow = ['#e00000', '#e87000', '#c79a00', '#009a2b', '#0066ff', '#5b2ee0', '#c000c0'];
 
 // Each letter has its own element, so that the acts can change them one by one
@@ -27,10 +26,8 @@ async function startShow() {
   let nextAct = Math.floor(Math.random() * acts.length); // Each visit starts with a different one
 
   while (true) {
-    for (let i = 0; i < artistsPerAct; i++) {
-      await wait(artistTime);
-      showNextArtist();
-    }
+    await wait(artistTime);
+    showNextArtist();
 
     await wait(artistTime);
     if (!isBusy()) {
