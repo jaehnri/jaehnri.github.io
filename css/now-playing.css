@@ -3,6 +3,13 @@
   font-style: italic;
   text-align: center;
 }
+
+/* Small laptops: less empty space, so that the song fits on the screen */
+@media (min-width: 681px) and (max-height: 780px) {
+  #now-playing {
+    margin-top: 48px;
+  }
+}
   
 #progress-bar {
   font-family: monospace;
