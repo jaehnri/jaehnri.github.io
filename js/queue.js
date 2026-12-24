@@ -66,7 +66,10 @@ function showSongs(songs) {
     return;
   }
 
-  const buttons = songs.map(song => {
+  const rows = songs.map(song => {
+    const row = document.createElement('div');
+    row.className = 'queue-row';
+
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'queue-song';
@@ -75,11 +78,13 @@ function showSongs(songs) {
     button.addEventListener('focus', () => markSong(button));
     // Not mouseenter, which also happens when a song shows up under a mouse that isn't moving
     button.addEventListener('mousemove', () => markSong(button));
-    return button;
+
+    row.append(button, createSongLink(song.url));
+    return row;
   });
 
-  queueResults.replaceChildren(...buttons);
-  markSong(buttons[0]);
+  queueResults.replaceChildren(...rows);
+  markSong(queueResults.querySelector('.queue-song'));
 }
 
 function getMarkedSong() {
@@ -89,6 +94,15 @@ function getMarkedSong() {
 function markSong(button) {
   getMarkedSong()?.classList.remove('marked');
   button?.classList.add('marked');
+}
+
+// Moves the mark up or down, until the first or the last song
+function moveMark(step) {
+  const buttons = [...queueResults.querySelectorAll('.queue-song')];
+  const next = buttons[buttons.indexOf(getMarkedSong()) + step];
+  if (next) {
+    markSong(next);
+  }
 }
 
 function addSong(song) {
@@ -126,15 +140,14 @@ queueForm.addEventListener('submit', event => {
 });
 
 queueSearch.addEventListener('keydown', event => {
-  const marked = getMarkedSong();
   if (event.key === 'Escape') {
     closeQueueForm();
-  } else if (event.key === 'ArrowDown' && marked) {
+  } else if (event.key === 'ArrowDown') {
     event.preventDefault();
-    markSong(marked.nextElementSibling || marked);
-  } else if (event.key === 'ArrowUp' && marked) {
+    moveMark(1);
+  } else if (event.key === 'ArrowUp') {
     event.preventDefault();
-    markSong(marked.previousElementSibling || marked);
+    moveMark(-1);
   }
 });
 

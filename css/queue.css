@@ -102,11 +102,21 @@
   margin: 12px 0 10px 2ch;
 }
 
+.queue-row {
+  display: flex;
+}
+
+.queue-row .song-link {
+  align-items: center;
+  display: flex;
+  margin: 0;
+  padding: 0 0 0 24px;
+}
+
 #queue .queue-song {
-  display: block;
+  flex: 1;
   padding: 6px 0;
   text-align: left;
-  width: 100%;
 }
 
 /* The mark hangs on the left, like in an old text menu */
