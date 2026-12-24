@@ -7,8 +7,7 @@ let artists = [];
 let currentArtist = -1; // The line starts with "something"
 
 function showNextArtist() {
-  // Keep still while someone is about to click it
-  if (queueLine.hidden || queueLine.matches(':hover, :focus-visible')) {
+  if (isBusy()) {
     return;
   }
 
@@ -40,7 +39,7 @@ fetch(`${backendURL}/top-artists`)
   .then(names => {
     artists = names.map(name => name.toLowerCase());
     if (artists.length > 0 && !wantsLessMotion.matches) {
-      setInterval(showNextArtist, artistTime);
+      startShow(); // In acts.js
     }
   })
   .catch(error => {
