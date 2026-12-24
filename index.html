@@ -34,7 +34,10 @@
 
     <div id="queue">
       <div id="queue-answer" role="status"></div>
-      <button id="queue-line" type="button" aria-label="put a song in my queue" hidden>put <span id="queue-word">something</span> in my queue</button>
+      <div id="queue-stage">
+        <button id="queue-line" type="button" aria-label="put a song in my queue" hidden>put <span id="queue-word">something</span> in my queue</button>
+        <div id="queue-art" aria-hidden="true"></div>
+      </div>
       <form id="queue-form" hidden>
         <label>put <input id="queue-search" type="text" maxlength="250" placeholder="a song or an artist" autocomplete="off"> in my queue</label>
         <div id="queue-results"></div>
