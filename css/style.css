@@ -11,3 +11,61 @@ body > #page-contents > #content {
   text-align: left;
   margin: 0 auto;
 }
+
+/* Phones: fill the screen */
+@media (max-width: 680px) {
+  body {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    font-size: clamp(13px, 3.9vw, 15px);
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100svh; /* What's left when the browser's bars are showing */
+    padding: 8px 12px 12px;
+  }
+
+  #page-contents {
+    flex: 1;
+  }
+
+  #page-contents > #content {
+    width: 100%;
+  }
+
+  /* The song goes in the middle of what's left below the photos */
+  #page-contents > #now-playing {
+    margin-top: auto;
+    padding-top: 24px;
+  }
+
+  #page-contents::after {
+    content: "";
+    margin-top: auto;
+  }
+
+  /* Arrange the photos like in an album: a big one and two small ones */
+  #images {
+    display: grid;
+    gap: 8px;
+    grid-template: 1fr 1fr / 2fr 1fr;
+    height: 100vw;
+    height: clamp(70vw, 100svh - 290px, 115vw); /* The menu and the song need the other 290px */
+  }
+
+  #images img {
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  #images img:nth-child(2) {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+
+  /* Don't cut Chuvi's ear */
+  #images img:nth-child(1) {
+    object-position: 90%;
+  }
+}
