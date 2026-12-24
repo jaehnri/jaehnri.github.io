@@ -85,7 +85,7 @@ function updateProgressBar() {
     const progressBar = '='.repeat(playedChars) + '-'.repeat(remainingChars);
 
     if (currentTrackData.is_playing) {
-      explanationDiv.textContent = 'Now playing:'
+      explanationDiv.textContent = currentTrackData.picked_by_visitor ? 'Now playing, picked by a visitor:' : 'Now playing:'
     } else {
       explanationDiv.textContent = 'Last played:'
     }
@@ -97,6 +97,8 @@ function updateProgressBar() {
     progressBarDiv.textContent = '';
     songInfoDiv.textContent = '';
   }
+
+  document.dispatchEvent(new Event('now-playing')); // queue.js needs to know what's playing
 }
 
 function incrementProgressBar() {
