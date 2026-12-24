@@ -11,3 +11,10 @@ body > #page-contents > #content {
   text-align: left;
   margin: 0 auto;
 }
+
+/* Phones: keep the photos side by side */
+@media (max-width: 680px) {
+  #images img {
+    height: 41vw;
+  }
+}

@@ -39,7 +39,8 @@ function updateProgressBar() {
     const artist = currentTrackData.artist;
     const song = currentTrackData.song;
 
-    const progressBarLength = 100;
+    // 100 characters need about 800px. On phones, use as many as fit.
+    const progressBarLength = Math.min(100, Math.floor(document.body.clientWidth / 8) - 4);
     const playedRatio = progress / duration;
     const playedChars = Math.round(playedRatio * progressBarLength);
     const remainingChars = progressBarLength - playedChars;
