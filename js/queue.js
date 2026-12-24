@@ -3,6 +3,7 @@ const backendURL = 'https://website-backend-925461270715.us-central1.run.app';
 
 const queueAnswer = document.getElementById('queue-answer');
 const queueLine = document.getElementById('queue-line');
+const queueWish = document.getElementById('queue-wish');
 const queueForm = document.getElementById('queue-form');
 const queueSearch = document.getElementById('queue-search');
 const queueResults = document.getElementById('queue-results');
@@ -15,7 +16,7 @@ function updateQueueLine() {
   queueLine.hidden = !isListening || !queueForm.hidden;
 
   if (isListening && currentTrackData.picked_by_visitor && myPicks.has(currentTrackData.url)) {
-    document.getElementById('explanation').textContent = 'Now playing, picked by you:';
+    document.getElementById('explanation').textContent = 'Now listening, picked by you!!';
     queueAnswer.textContent = '';
   }
 }
@@ -55,13 +56,13 @@ function searchSongs() {
     })
     .catch(error => {
       console.error('Error searching for songs:', error);
-      queueResults.textContent = "the search isn't working right now";
+      queueResults.textContent = "oh no, the search isn't working right now :(";
     });
 }
 
 function showSongs(songs) {
   if (songs.length === 0) {
-    queueResults.textContent = 'no songs found';
+    queueResults.textContent = 'no songs found :( try another one?';
     return;
   }
 
@@ -100,12 +101,13 @@ function addSong(song) {
     .then(({ queued }) => {
       myPicks.add(song.url);
       queueAnswer.textContent = queued
-        ? `thank you! "${song.song}" is in my queue.`
-        : `thank you! I can't play it right now, so I saved "${song.song}" for later.`;
+        ? `"${song.song}" is queued. you made my day :)))`
+        : `thank you!! i can't play it right now, but i saved "${song.song}" for later <3`;
+      queueWish.textContent = 'one more? :)';
     })
     .catch(error => {
       console.error('Error adding the song:', error);
-      queueAnswer.textContent = `I couldn't add "${song.song}". maybe try again later?`;
+      queueAnswer.textContent = `oh no, i couldn't add "${song.song}" :( maybe try again later?`;
     });
 }
 

@@ -50,7 +50,7 @@ body > #page-contents > #content {
     gap: 8px;
     grid-template: 1fr 1fr / 2fr 1fr;
     height: 100vw;
-    height: clamp(70vw, 100svh - 290px, 115vw); /* The menu and the song need the other 290px */
+    height: clamp(70vw, 100svh - 305px, 115vw); /* The menu and the song need the other 305px */
   }
 
   #images img {

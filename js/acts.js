@@ -127,10 +127,10 @@ function drawCat(cat, position, lineLength) {
   drawArt(visiblePart.padStart(position + cat.length).padEnd(lineLength).slice(0, lineLength));
 }
 
-// Draws up to three rows of ASCII art. The line sits on the second one.
+// Draws up to four rows of ASCII art. The line sits on the two in the middle.
 function drawArt(text) {
   const queueArt = document.getElementById('queue-art');
-  queueArt.style.lineHeight = `${queueLine.offsetHeight / 3}px`;
+  queueArt.style.lineHeight = `${queueLine.offsetHeight / 4}px`;
   queueArt.textContent = text;
 }
 
@@ -149,16 +149,18 @@ async function runLights() {
 }
 
 function drawLights(step) {
-  // Some names need a wider sign, and small phones a narrower one
-  const bulbsAcross = Math.max(innerWidth < 350 ? 17 : 20, Math.ceil(getLetters().length / 2) + 2);
+  const bulbsAcross = Math.max(19, Math.ceil(getLetters().length / 2) + 2); // Long names need a wider sign
   const columns = [...Array(bulbsAcross).keys()];
+  const space = ' '.repeat(2 * bulbsAcross - 3);
 
-  // One in three bulbs is lit. They are counted clockwise from the top left, and each step
-  // lights the next one: going two back is the same as going one forward.
+  // One in three bulbs is lit. They are counted clockwise from the top left, or backwards from
+  // there. Each step lights the next one: going two back is the same as going one forward.
   const drawBulb = bulb => (bulb + 2 * step) % 3 === 0 ? '*' : '.';
 
-  const top = columns.map(i => drawBulb(i)).join(' ');
-  const sides = drawBulb(2 * bulbsAcross + 1) + ' '.repeat(2 * bulbsAcross - 3) + drawBulb(bulbsAcross);
-  const bottom = columns.map(i => drawBulb(2 * bulbsAcross - i)).join(' ');
-  drawArt(`${top}\n${sides}\n${bottom}`);
+  drawArt([
+    columns.map(i => drawBulb(i)).join(' '),
+    drawBulb(-1) + space + drawBulb(bulbsAcross),
+    drawBulb(-2) + space + drawBulb(bulbsAcross + 1),
+    columns.map(i => drawBulb(-3 - i)).join(' '),
+  ].join('\n'));
 }
