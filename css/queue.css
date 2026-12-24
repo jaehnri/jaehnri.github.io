@@ -1,5 +1,6 @@
 #queue {
   margin-top: 32px;
+  overflow-x: clip; /* So that very long names don't make the page wider on phones */
   text-align: center;
   width: 100%;
 }
@@ -25,6 +26,15 @@
 #queue-word,
 #queue #queue-search {
   border-bottom: 1px solid;
+}
+
+/* Hides the names that artists.js rolls in and out */
+#queue-word {
+  display: inline-block;
+  margin-bottom: -1px; /* The border, so that the name stays level with the rest */
+  overflow: hidden;
+  vertical-align: bottom;
+  white-space: nowrap;
 }
 
 #queue-answer {
