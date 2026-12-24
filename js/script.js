@@ -2,6 +2,41 @@ let currentTrackData = null;
 let progressBarInterval;
 let fetchTimeout; // To prevent rapid refetches
 
+const storageKey = 'now-playing';
+const refreshInterval = 30000;
+
+// Keeps the song while the tab is open, so the next page doesn't start empty.
+function saveTrack(data) {
+  try {
+    sessionStorage.setItem(storageKey, JSON.stringify({ data, savedAt: Date.now() }));
+  } catch (error) {
+    console.error('Error saving the song:', error);
+  }
+}
+
+// Gets the song that the previous page saved and moves it forward by the time that has passed.
+function loadTrack() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(storageKey));
+    if (!saved) {
+      return null;
+    }
+
+    const data = saved.data;
+    const age = Date.now() - saved.savedAt;
+    let ended = false;
+    if (data.is_playing) {
+      data.progress_ms = Math.min(data.progress_ms + age, data.song_duration_ms);
+      ended = data.progress_ms === data.song_duration_ms;
+    }
+
+    return { data, isOld: ended || age > refreshInterval };
+  } catch (error) {
+    console.error('Error loading the song:', error);
+    return null;
+  }
+}
+
 function fetchNowPlaying() {
   // Clear any pending timeout to avoid redundant fetches
   clearTimeout(fetchTimeout);
@@ -9,23 +44,24 @@ function fetchNowPlaying() {
   fetch('https://website-backend-925461270715.us-central1.run.app/now-playing')
     .then(response => response.json())
     .then(data => {
-      const wasPlaying = currentTrackData && currentTrackData.is_playing;
-      currentTrackData = data;
-      updateProgressBar(); // Initial update after fetching
-
-      // Clear any existing interval and start a new one for visual updates
-      clearInterval(progressBarInterval);
-      if (currentTrackData && currentTrackData.is_playing) {
-        progressBarInterval = setInterval(incrementProgressBar, 500); // Update every 0.5 seconds
-      } else {
-        const progressBarDiv = document.getElementById('progress-bar');
-        const songInfoDiv = document.getElementById('song-info');
-      }
+      saveTrack(data);
+      showTrack(data);
     })
     .catch(error => {
       console.error('Error fetching now playing data:', error);
       clearInterval(progressBarInterval); // Stop updates on error
     });
+}
+
+function showTrack(data) {
+  currentTrackData = data;
+  updateProgressBar();
+
+  // Clear any existing interval and start a new one for visual updates
+  clearInterval(progressBarInterval);
+  if (currentTrackData && currentTrackData.is_playing) {
+    progressBarInterval = setInterval(incrementProgressBar, 500); // Update every 0.5 seconds
+  }
 }
 
 function updateProgressBar() {
@@ -73,8 +109,16 @@ function incrementProgressBar() {
   }
 }
 
-// Fetch the data initially
-fetchNowPlaying();
+// Start with the song from the previous page, so it doesn't blink when changing pages
+const savedTrack = loadTrack();
+if (savedTrack) {
+  showTrack(savedTrack.data);
+}
+
+// Fetch the data initially, unless the previous page has just done it
+if (!savedTrack || savedTrack.isOld) {
+  fetchNowPlaying();
+}
 
 // Fetch the data every 30 seconds as a fallback/regular update
-setInterval(fetchNowPlaying, 30000);
+setInterval(fetchNowPlaying, refreshInterval);
