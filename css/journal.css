@@ -1,0 +1,53 @@
+#journal {
+  max-width: 72ch; /* Like in old e-mails */
+  min-height: 50vh; /* So that the song doesn't move so much when the entries arrive */
+  text-align: center;
+  width: 100%;
+}
+
+.entry {
+  text-align: left;
+}
+
+.entry header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2ch;
+  justify-content: space-between;
+}
+
+.entry h2 {
+  font: inherit;
+  margin: 0 0 0 auto;
+  text-align: right;
+}
+
+/* Keeps the lines and the spaces as they were written */
+.entry p {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.entry img {
+  display: block;
+  height: auto;
+  margin: 2em auto;
+  max-height: 80vh;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.entry + .entry::before {
+  content: ". . .";
+  display: block;
+  margin: 5em 0;
+  text-align: center;
+}
+
+/* Phones */
+@media (max-width: 680px) {
+  #journal {
+    margin-top: 12px;
+  }
+}
