@@ -15,7 +15,7 @@ function showNextArtist() {
   currentArtist = (currentArtist + 1) % artists.length;
 
   const name = document.createElement('span');
-  name.textContent = artists[currentArtist];
+  name.append(...splitLetters(artists[currentArtist]));
   name.style.display = 'inline-block';
   queueWord.replaceChildren(name);
 

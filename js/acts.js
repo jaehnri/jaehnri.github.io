@@ -1,6 +1,27 @@
 // Every few artists, the queue line does one of these acts to get people's attention.
 const acts = [walkCapital, flipLine, walkCat, runLights];
 const artistsPerAct = 2;
+const rainbow = ['#e00000', '#e87000', '#c79a00', '#009a2b', '#0066ff', '#5b2ee0', '#c000c0'];
+
+// Each letter has its own element, so that the acts can change them one by one
+function splitLetters(text) {
+  return [...text].map(letter => {
+    const element = document.createElement('span');
+    element.className = 'letter';
+    element.textContent = letter;
+    return element;
+  });
+}
+
+for (const node of [...queueLine.childNodes]) {
+  if (node.nodeType === Node.TEXT_NODE) {
+    node.replaceWith(...splitLetters(node.data));
+  }
+}
+
+function getLetters() {
+  return [...queueLine.querySelectorAll('.letter')];
+}
 
 async function startShow() {
   let nextAct = Math.floor(Math.random() * acts.length); // Each visit starts with a different one
@@ -30,7 +51,7 @@ function isBusy() {
 
 // A capital letter walks through the line
 async function walkCapital() {
-  const lineLength = queueLine.textContent.length;
+  const lineLength = getLetters().length;
   for (let position = 0; position < lineLength && !isBusy(); position++) {
     capitalize(position, 1);
     await wait(70);
@@ -40,61 +61,53 @@ async function walkCapital() {
   showNextArtist();
 }
 
-// Turns some letters of the line into capitals, and all the others into lowercase
-function capitalize(start, count) {
-  const texts = document.createTreeWalker(queueLine, NodeFilter.SHOW_TEXT);
-  let position = 0;
+// Turns some letters of the line into capitals, and all the others back to normal
+function capitalize(start, count, colors) {
+  getLetters().forEach((letter, i) => {
+    const isCapital = i >= start && i < start + count;
+    if (!isCapital && letter.style.color) {
+      letter.animate({ color: [letter.style.color, 'black'] }, 800); // The color fades away
+    }
 
-  while (texts.nextNode()) {
-    const letters = [...texts.currentNode.data.toLowerCase()].map(letter => {
-      const isCapital = position >= start && position < start + count;
-      position++;
-      return isCapital ? letter.toUpperCase() : letter;
-    });
-    texts.currentNode.data = letters.join('');
-  }
+    letter.style.color = isCapital && colors ? colors[i % colors.length] : '';
+    letter.style.textTransform = isCapital ? 'uppercase' : '';
+  });
 }
 
-const lineColors = ['black', '#c00000', '#0000cc', '#007a00', '#8000a0']; // Easy to read on white
-let lineColor = 0;
-
-// The line flips over, grows and lands with another artist and in a new color
+// The line flips over and grows, with another artist and all the colors, and lands in black again
 async function flipLine() {
-  const oldColor = lineColors[lineColor];
-  lineColor = (lineColor + 1) % lineColors.length;
-  const newColor = lineColors[lineColor];
-  queueLine.style.color = newColor;
-
   // On phones, the line grows until the edges of the screen
-  const letterWidth = queueLine.offsetWidth / queueLine.textContent.length;
+  const letterWidth = getLetters()[0].getBoundingClientRect().width;
   showNextArtist();
-  const lineWidth = letterWidth * queueLine.textContent.length;
+  const lineWidth = letterWidth * getLetters().length;
   const size = Math.min(1.6, queueLine.parentElement.offsetWidth / lineWidth);
+
+  const timing = { duration: 1800, easing: 'ease-in-out' };
+  queueLine.animate({ color: ['black', ...rainbow, 'black'] }, timing);
 
   const view = 'perspective(400px)'; // Makes the letters look closer while they turn
   const flip = queueLine.animate([
-    { transform: `${view} rotateX(0) scale(1)`, color: oldColor, offset: 0 },
-    { transform: `${view} rotateX(360deg) scale(${size})`, color: newColor, offset: 0.45 },
-    { transform: `${view} rotateX(360deg) scale(${size})`, color: newColor, offset: 0.75 },
-    { transform: `${view} rotateX(360deg) scale(1)`, color: newColor, offset: 1 },
-  ], { duration: 1800, easing: 'ease-in-out' });
+    { transform: `${view} rotateX(0) scale(1)`, offset: 0 },
+    { transform: `${view} rotateX(360deg) scale(${size})`, offset: 0.45 },
+    { transform: `${view} rotateX(360deg) scale(${size})`, offset: 0.75 },
+    { transform: `${view} rotateX(360deg) scale(1)`, offset: 1 },
+  ], timing);
   await flip.finished;
 }
 
-// Chuvi walks on top of the line, and the letters under him turn into capitals.
-// He comes in from the left, sits for a while in the middle and leaves on the right.
+// Chuvi walks on top of the line, and the letters under him turn into capitals and into
+// a rainbow. He comes in from the left, sits for a while in the middle and leaves on the right.
 async function walkCat() {
-  const lineLength = queueLine.textContent.length;
+  const lineLength = getLetters().length;
   const catLength = 7;
   const middle = Math.floor((lineLength - catLength) / 2);
 
   for (let position = 1 - catLength; position < lineLength && !isBusy(); position++) {
     drawCat(position % 2 ? '~(=^.^)' : '-(=^.^)', position, lineLength);
-    capitalize(position, catLength);
+    capitalize(position, catLength, rainbow);
     await wait(130);
 
     if (position === middle) {
-      capitalize(0, 0);
       drawCat('(=^.^=)', position, lineLength);
       await wait(600);
       drawCat('(=-.-=)', position, lineLength); // Blinks
@@ -137,7 +150,7 @@ async function runLights() {
 
 function drawLights(step) {
   // Some names need a wider sign, and small phones a narrower one
-  const bulbsAcross = Math.max(innerWidth < 350 ? 17 : 20, Math.ceil(queueLine.textContent.length / 2) + 2);
+  const bulbsAcross = Math.max(innerWidth < 350 ? 17 : 20, Math.ceil(getLetters().length / 2) + 2);
   const columns = [...Array(bulbsAcross).keys()];
 
   // One in three bulbs is lit. They are counted clockwise from the top left, and each step
