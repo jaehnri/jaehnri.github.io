@@ -12,8 +12,24 @@ body > #page-contents > #content {
   margin: 0 auto;
 }
 
+/* Spotify asks for its logo wherever a song shows up. It can't be smaller than 21px:
+   https://developer.spotify.com/documentation/design */
+#spotify {
+  bottom: 12px;
+  line-height: 0;
+  position: fixed;
+  right: 12px;
+}
+
 /* Phones: fill the screen */
 @media (max-width: 680px) {
+  /* At the end of the page, so that it doesn't cover the text */
+  #spotify {
+    bottom: 4px;
+    position: absolute;
+    right: 4px;
+  }
+
   body {
     box-sizing: border-box;
     display: flex;
@@ -23,6 +39,7 @@ body > #page-contents > #content {
     min-height: 100vh;
     min-height: 100svh; /* What's left when the browser's bars are showing */
     padding: 8px 12px 12px;
+    position: relative;
   }
 
   #page-contents {
