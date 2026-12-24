@@ -1,5 +1,5 @@
 // Every few artists, the queue line does one of these acts to get people's attention.
-const acts = [walkCapital, flipLine, walkCat];
+const acts = [walkCapital, flipLine, walkCat, runLights];
 const artistsPerAct = 2;
 
 async function startShow() {
@@ -119,4 +119,33 @@ function drawArt(text) {
   const queueArt = document.getElementById('queue-art');
   queueArt.style.lineHeight = `${queueLine.offsetHeight / 3}px`;
   queueArt.textContent = text;
+}
+
+// Light bulbs run around the line, like in the sign of an old cinema
+async function runLights() {
+  for (let step = 0; step < 32 && !isBusy(); step++) {
+    if (step % 8 === 0) {
+      showNextArtist();
+    }
+
+    drawLights(step);
+    await wait(160);
+  }
+
+  drawArt('');
+}
+
+function drawLights(step) {
+  // Some names need a wider sign, and small phones a narrower one
+  const bulbsAcross = Math.max(innerWidth < 350 ? 17 : 20, Math.ceil(queueLine.textContent.length / 2) + 2);
+  const columns = [...Array(bulbsAcross).keys()];
+
+  // One in three bulbs is lit. They are counted clockwise from the top left, and each step
+  // lights the next one: going two back is the same as going one forward.
+  const drawBulb = bulb => (bulb + 2 * step) % 3 === 0 ? '*' : '.';
+
+  const top = columns.map(i => drawBulb(i)).join(' ');
+  const sides = drawBulb(2 * bulbsAcross + 1) + ' '.repeat(2 * bulbsAcross - 3) + drawBulb(bulbsAcross);
+  const bottom = columns.map(i => drawBulb(2 * bulbsAcross - i)).join(' ');
+  drawArt(`${top}\n${sides}\n${bottom}`);
 }
