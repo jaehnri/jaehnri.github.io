@@ -1,6 +1,7 @@
 #queue {
   margin-top: 32px;
   text-align: center;
+  width: 100%;
 }
 
 #queue button,
@@ -94,12 +95,35 @@
 
 /* Phones: bigger targets, and iPhones zoom in on inputs with smaller letters */
 @media (max-width: 680px) {
+  #queue {
+    margin-top: 8px;
+  }
+
+  #queue #queue-line {
+    padding: 16px 0;
+  }
+
+  #queue-answer:not(:empty) {
+    margin: 16px 0 0;
+  }
+
+  /* Leaves room to scroll up, so that the keyboard doesn't cover the results */
+  #queue-form {
+    margin-top: 16px;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
   #queue #queue-search {
     font-size: 16px;
   }
 
+  #queue-results {
+    margin-bottom: 0;
+  }
+
   #queue .queue-song,
   #queue #queue-close {
-    padding: 14px 0;
+    padding: 13px 0;
   }
 }

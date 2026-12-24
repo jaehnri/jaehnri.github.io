@@ -26,8 +26,9 @@ function openQueueForm() {
   queueForm.hidden = false;
   updateQueueLine();
 
+  // Small screens have no room for the results otherwise, even more with a keyboard on the screen
   queueSearch.focus({ preventScroll: true });
-  queueForm.scrollIntoView({ block: 'center' }); // Small screens have no room for the results otherwise
+  document.getElementById('now-playing').scrollIntoView();
 }
 
 function closeQueueForm() {
