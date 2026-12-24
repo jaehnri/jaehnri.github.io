@@ -59,8 +59,14 @@
   white-space: nowrap;
 }
 
+#queue-wish {
+  display: block;
+  margin-top: 3px;
+}
+
 #queue-answer {
   font-style: italic;
+  text-wrap: balance;
 }
 
 #queue-answer:not(:empty) {
