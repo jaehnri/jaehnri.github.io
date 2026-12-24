@@ -4,7 +4,18 @@ const wantsLessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const queueWord = document.getElementById('queue-word');
 let artists = [];
-let currentArtist = -1; // The line starts with "something"
+let artistsLeft = []; // The ones who haven't shown up in this round
+let currentArtist; // The line starts with "something"
+
+// Everyone shows up once, in a random order. Then they start over, in another one.
+function pickArtist() {
+  if (artistsLeft.length === 0) {
+    artistsLeft = artists.filter(artist => artist !== currentArtist); // Never twice in a row
+  }
+
+  const index = Math.floor(Math.random() * artistsLeft.length);
+  return artistsLeft.splice(index, 1)[0];
+}
 
 function showNextArtist() {
   if (isBusy()) {
@@ -12,10 +23,10 @@ function showNextArtist() {
   }
 
   const oldWidth = queueWord.offsetWidth;
-  currentArtist = (currentArtist + 1) % artists.length;
+  currentArtist = pickArtist();
 
   const name = document.createElement('span');
-  name.append(...splitLetters(artists[currentArtist]));
+  name.append(...splitLetters(currentArtist));
   name.style.display = 'inline-block';
   queueWord.replaceChildren(name);
 
@@ -27,8 +38,8 @@ function showNextArtist() {
 
 // Clicking an artist searches for their songs. Typing replaces the name.
 queueLine.addEventListener('click', () => {
-  if (currentArtist >= 0) {
-    queueSearch.value = artists[currentArtist];
+  if (currentArtist) {
+    queueSearch.value = currentArtist;
     queueSearch.select();
     searchSongs();
   }
@@ -38,7 +49,7 @@ fetch(`${backendURL}/top-artists`)
   .then(response => response.json())
   .then(names => {
     artists = names.map(name => name.toLowerCase());
-    if (artists.length > 0 && !wantsLessMotion.matches) {
+    if (artists.length > 1 && !wantsLessMotion.matches) {
       startShow(); // In acts.js
     }
   })
