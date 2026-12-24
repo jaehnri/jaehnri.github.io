@@ -5,6 +5,7 @@
   <title>J J</title>
   <link rel="stylesheet" type="text/css" href="css/nav.css">
   <link rel="stylesheet" type="text/css" href="css/now-playing.css">
+  <link rel="stylesheet" type="text/css" href="css/queue.css">
   <link rel="stylesheet" type="text/css" href="css/page-contents.css">
   <link rel="stylesheet" type="text/css" href="css/style.css">
 </head>
@@ -29,7 +30,18 @@
       <div id="progress-bar"></div>
       <div id="song-info"></div>
     </div>
+
+    <div id="queue">
+      <div id="queue-answer" role="status"></div>
+      <button id="queue-line" type="button" aria-label="put a song in my queue" hidden>put <span id="queue-word">something</span> in my queue</button>
+      <form id="queue-form" hidden>
+        <label>put <input id="queue-search" type="text" maxlength="250" placeholder="a song or an artist" autocomplete="off"> in my queue</label>
+        <div id="queue-results"></div>
+        <button id="queue-close" type="button">never mind</button>
+      </form>
+    </div>
   </div>
   <script src="js/script.js"></script>
+  <script src="js/queue.js"></script>
 </body>
 </html>

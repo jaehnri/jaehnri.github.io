@@ -1,0 +1,105 @@
+#queue {
+  margin-top: 32px;
+  text-align: center;
+}
+
+#queue button,
+#queue input {
+  background: none;
+  border: 0;
+  color: black;
+  font: inherit;
+  padding: 0;
+}
+
+#queue button {
+  cursor: pointer;
+}
+
+#queue button:hover {
+  color: #555;
+}
+
+/* Both sit on the same line, so the word seems to turn into the search */
+#queue-word,
+#queue #queue-search {
+  border-bottom: 1px solid;
+}
+
+#queue-answer {
+  font-style: italic;
+}
+
+#queue-answer:not(:empty) {
+  margin-bottom: 14px;
+}
+
+#queue-form {
+  margin: 0 auto;
+  max-width: 100%;
+  min-height: 200px;
+  text-align: left;
+  width: 46ch;
+}
+
+#queue-form label {
+  align-items: baseline;
+  display: flex;
+  gap: 1ch;
+}
+
+#queue-search {
+  border-radius: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+#queue #queue-search:focus {
+  border-bottom-width: 2px;
+  outline: none;
+}
+
+#queue-results {
+  margin: 12px 0 10px 2ch;
+}
+
+#queue .queue-song {
+  display: block;
+  padding: 6px 0;
+  text-align: left;
+  width: 100%;
+}
+
+/* The mark hangs on the left, like in an old text menu */
+.queue-song::before {
+  content: "> ";
+  margin-left: -2ch;
+  visibility: hidden;
+}
+
+.queue-song.marked::before {
+  visibility: visible;
+}
+
+#queue #queue-close {
+  margin-left: 2ch;
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Phones: bigger targets, and iPhones zoom in on inputs with smaller letters */
+@media (max-width: 680px) {
+  #queue #queue-search {
+    font-size: 16px;
+  }
+
+  #queue .queue-song,
+  #queue #queue-close {
+    padding: 14px 0;
+  }
+}
