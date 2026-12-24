@@ -91,7 +91,11 @@ function updateProgressBar() {
     }
 
     progressBarDiv.textContent = `[${progressBar}]`;
-    songInfoDiv.textContent = `${artist} - ${song}`;
+
+    // Only when the song changes. Replacing the link twice a second would lose clicks.
+    if (songInfoDiv.querySelector('a')?.href !== currentTrackData.url) {
+      songInfoDiv.replaceChildren(`${artist} - ${song} `, createSongLink(currentTrackData.url));
+    }
   } else {
     explanationDiv.textContent = '';
     progressBarDiv.textContent = '';
@@ -99,6 +103,19 @@ function updateProgressBar() {
   }
 
   document.dispatchEvent(new Event('now-playing')); // queue.js needs to know what's playing
+}
+
+// Every song comes with a little note that opens it, because Spotify asks for a link:
+// https://developer.spotify.com/policy
+function createSongLink(url) {
+  const link = document.createElement('a');
+  link.className = 'song-link';
+  link.hidden = !url;
+  link.href = url;
+  link.target = '_blank';
+  link.textContent = '♪';
+  link.title = 'listen on spotify';
+  return link;
 }
 
 function incrementProgressBar() {

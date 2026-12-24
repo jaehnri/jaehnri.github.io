@@ -46,11 +46,11 @@ function isBusy() {
   return queueLine.hidden || queueLine.matches(':hover, :focus-visible');
 }
 
-// A capital letter walks through the line
+// A capital letter walks through the line and leaves a rainbow behind
 async function walkCapital() {
   const lineLength = getLetters().length;
   for (let position = 0; position < lineLength && !isBusy(); position++) {
-    capitalize(position, 1);
+    capitalize(position, 1, rainbow);
     await wait(70);
   }
 
@@ -58,7 +58,8 @@ async function walkCapital() {
   showNextArtist();
 }
 
-// Turns some letters of the line into capitals, and all the others back to normal
+// Turns some letters of the line into capitals, and all the others back to normal.
+// Spotify asks to keep the artists' names as they are, so those only change colors.
 function capitalize(start, count, colors) {
   getLetters().forEach((letter, i) => {
     const isCapital = i >= start && i < start + count;
@@ -67,7 +68,7 @@ function capitalize(start, count, colors) {
     }
 
     letter.style.color = isCapital && colors ? colors[i % colors.length] : '';
-    letter.style.textTransform = isCapital ? 'uppercase' : '';
+    letter.style.textTransform = isCapital && !queueWord.contains(letter) ? 'uppercase' : '';
   });
 }
 

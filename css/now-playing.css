@@ -22,3 +22,16 @@
   display: block;
   text-align: center; 
 }
+
+/* The padding makes it easier to tap, and the margin keeps the song centered */
+.song-link {
+  color: black;
+  font-style: normal;
+  margin: 0 -12px;
+  padding: 12px;
+  text-decoration: none;
+}
+
+.song-link:hover {
+  color: #555;
+}
