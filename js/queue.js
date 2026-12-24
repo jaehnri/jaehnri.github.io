@@ -16,7 +16,7 @@ function updateQueueLine() {
   queueLine.hidden = !isListening || !queueForm.hidden;
 
   if (isListening && currentTrackData.picked_by_visitor && myPicks.has(currentTrackData.url)) {
-    document.getElementById('explanation').textContent = 'Now listening, picked by you!! \\o/';
+    document.getElementById('explanation').textContent = 'Now listening, picked by you!!';
     queueAnswer.textContent = '';
   }
 }
@@ -101,7 +101,7 @@ function addSong(song) {
     .then(({ queued }) => {
       myPicks.add(song.url);
       queueAnswer.textContent = queued
-        ? `yay!! "${song.song}" is in my queue. you made my day! :D`
+        ? `"${song.song}" is queued. you made my day :)))`
         : `thank you!! i can't play it right now, but i saved "${song.song}" for later <3`;
       queueWish.textContent = 'one more? :)';
     })

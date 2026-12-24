@@ -85,7 +85,7 @@ function updateProgressBar() {
     const progressBar = '='.repeat(playedChars) + '-'.repeat(remainingChars);
 
     if (currentTrackData.is_playing) {
-      explanationDiv.textContent = currentTrackData.picked_by_visitor ? 'Now listening, picked by a friend! :)' : 'Now listening to:'
+      explanationDiv.textContent = currentTrackData.picked_by_visitor ? 'Now listening, picked by a friend! :)' : 'Now listening:'
     } else {
       explanationDiv.textContent = 'Last played:'
     }
