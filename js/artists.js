@@ -1,4 +1,4 @@
-// Suggests the artists I listen to the most: "put men i trust in my queue".
+// Suggests the artists I listen to the most: "put Men I Trust in my queue".
 const artistTime = 1300; // Milliseconds for each artist, including the animation
 const wantsLessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -48,7 +48,7 @@ queueLine.addEventListener('click', () => {
 fetch(`${backendURL}/top-artists`)
   .then(response => response.json())
   .then(names => {
-    artists = names.map(name => name.toLowerCase());
+    artists = names;
     if (artists.length > 1 && !wantsLessMotion.matches) {
       startShow(); // In acts.js
     }
