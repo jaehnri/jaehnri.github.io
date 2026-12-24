@@ -1,5 +1,5 @@
 #queue {
-  margin-top: 32px;
+  margin-top: 14px;
   overflow-x: clip; /* So that very long names don't make the page wider on phones */
   text-align: center;
   width: 100%;
@@ -16,6 +16,28 @@
 
 #queue button {
   cursor: pointer;
+}
+
+/* Leaves an empty row above and below, for the ASCII art */
+#queue #queue-line {
+  padding: 18px 0;
+}
+
+#queue-stage {
+  position: relative;
+}
+
+#queue-art {
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: pre;
+}
+
+#queue-line[hidden] + #queue-art {
+  display: none;
 }
 
 #queue button:hover {
@@ -42,11 +64,11 @@
 }
 
 #queue-answer:not(:empty) {
-  margin-bottom: 14px;
+  margin-top: 18px;
 }
 
 #queue-form {
-  margin: 0 auto;
+  margin: 18px auto 0;
   max-width: 100%;
   min-height: 200px;
   text-align: left;
@@ -106,20 +128,11 @@
 /* Phones: bigger targets, and iPhones zoom in on inputs with smaller letters */
 @media (max-width: 680px) {
   #queue {
-    margin-top: 8px;
-  }
-
-  #queue #queue-line {
-    padding: 16px 0;
-  }
-
-  #queue-answer:not(:empty) {
-    margin: 16px 0 0;
+    margin-top: 6px;
   }
 
   /* Leaves room to scroll up, so that the keyboard doesn't cover the results */
   #queue-form {
-    margin-top: 16px;
     min-height: 100vh;
     min-height: 100svh;
   }

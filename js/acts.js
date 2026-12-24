@@ -1,5 +1,5 @@
 // Every few artists, the queue line does one of these acts to get people's attention.
-const acts = [walkCapital, flipLine];
+const acts = [walkCapital, flipLine, walkCat];
 const artistsPerAct = 2;
 
 async function startShow() {
@@ -79,4 +79,44 @@ async function flipLine() {
     { transform: `${view} rotateX(360deg) scale(1)`, color: newColor, offset: 1 },
   ], { duration: 1800, easing: 'ease-in-out' });
   await flip.finished;
+}
+
+// Chuvi walks on top of the line, and the letters under him turn into capitals.
+// He comes in from the left, sits for a while in the middle and leaves on the right.
+async function walkCat() {
+  const lineLength = queueLine.textContent.length;
+  const catLength = 7;
+  const middle = Math.floor((lineLength - catLength) / 2);
+
+  for (let position = 1 - catLength; position < lineLength && !isBusy(); position++) {
+    drawCat(position % 2 ? '~(=^.^)' : '-(=^.^)', position, lineLength);
+    capitalize(position, catLength);
+    await wait(130);
+
+    if (position === middle) {
+      capitalize(0, 0);
+      drawCat('(=^.^=)', position, lineLength);
+      await wait(600);
+      drawCat('(=-.-=)', position, lineLength); // Blinks
+      await wait(150);
+      drawCat('(=^.^=)', position, lineLength);
+      await wait(450);
+    }
+  }
+
+  drawArt('');
+  capitalize(0, 0);
+  showNextArtist();
+}
+
+function drawCat(cat, position, lineLength) {
+  const visiblePart = cat.slice(Math.max(0, -position)); // While he comes in, only his head
+  drawArt(visiblePart.padStart(position + cat.length).padEnd(lineLength).slice(0, lineLength));
+}
+
+// Draws up to three rows of ASCII art. The line sits on the second one.
+function drawArt(text) {
+  const queueArt = document.getElementById('queue-art');
+  queueArt.style.lineHeight = `${queueLine.offsetHeight / 3}px`;
+  queueArt.textContent = text;
 }
