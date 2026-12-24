@@ -15,3 +15,11 @@
   display: block;
   text-align: center; 
 }
+
+#song-info a {
+  color: black;
+}
+
+#song-info a:hover {
+  color: #555;
+}

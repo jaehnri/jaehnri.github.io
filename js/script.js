@@ -52,12 +52,33 @@ function updateProgressBar() {
     }
 
     progressBarDiv.textContent = `[${progressBar}]`;
-    songInfoDiv.textContent = `${artist} - ${song}`;
+    showSong(songInfoDiv, artist, song, currentTrackData.url);
   } else {
     explanationDiv.textContent = '';
     progressBarDiv.textContent = '';
     songInfoDiv.textContent = '';
+    delete songInfoDiv.dataset.shown;
   }
+}
+
+// Shows the song with a link to Spotify, for those who want to listen to it
+function showSong(songInfoDiv, artist, song, url) {
+  // This runs twice a second. Without this check, the link would be replaced while someone clicks it.
+  const shown = JSON.stringify([artist, song, url]);
+  if (songInfoDiv.dataset.shown === shown) {
+    return;
+  }
+  songInfoDiv.dataset.shown = shown;
+
+  if (!url) {
+    songInfoDiv.textContent = `${artist} - ${song}`;
+    return;
+  }
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.textContent = song;
+  songInfoDiv.replaceChildren(`${artist} - `, link);
 }
 
 function incrementProgressBar() {
