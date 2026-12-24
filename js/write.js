@@ -10,6 +10,7 @@ const entryText = document.getElementById('entry-text');
 const entryPreview = document.getElementById('entry-preview');
 const previewButton = document.getElementById('preview-button');
 const pictureInput = document.getElementById('picture-input');
+const waiting = document.getElementById('waiting');
 const journal = document.getElementById('journal');
 
 const draftKey = 'draft';
@@ -81,6 +82,7 @@ async function finishLogin({ credential }) {
   if (editor.hidden) {
     showEditor();
   }
+  showDrawings();
 }
 
 function showEditor() {
@@ -108,6 +110,7 @@ function openEntry(entry) {
   entryDate.value = entry.date;
   entryTitle.value = entry.title || '';
   entryText.value = entry.text;
+  entryText.required = !entry.drawing;
   entryText.style.height = 'auto';
   showPreview(false);
 }
@@ -309,10 +312,38 @@ async function deleteEntry(entry) {
   }
 }
 
+// Drawings from visitors, which wait here until I approve them
+
+async function showDrawings() {
+  try {
+    const response = await send('GET', '/drawings');
+    const drawings = await response.json();
+    waiting.replaceChildren(...drawings.map(({ id, time, name, message, picture }) => addButtons(
+      createEntry({ date: getDate(new Date(time)), title: `${name || 'someone'} drew this for you!!`, text: message || '', drawing: picture }),
+      createButton('put it in the journal', () => finishDrawing('POST', `/drawings/${id}/approve`)),
+      createButton('throw it away', () => confirm('throw it away forever?') && finishDrawing('DELETE', `/drawings/${id}`)),
+    )));
+  } catch (error) {
+    console.error('Error fetching the drawings:', error);
+    // If I'm not logged in, the page is already asking for it
+    waiting.textContent = login.hidden ? "oh no, i can't find the drawings right now :(" : '';
+  }
+}
+
+async function finishDrawing(method, path) {
+  try {
+    await send(method, path, JSON.stringify({ date: getDate(new Date()) }));
+  } catch (error) {
+    console.error('Error with the drawing:', error);
+    alert("oh no, it didn't work :( maybe try again?");
+  }
+  showDrawings();
+  showEntries();
+}
+
 if (token) {
   showEditor();
-  // Asks me to log in again if the token is too old
-  send('GET', '/author').catch(error => console.error('Error checking the login:', error));
+  showDrawings(); // Also asks me to log in again if the token is too old
 } else {
   startLogin('this page is only for me :)');
 }
