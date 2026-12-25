@@ -60,6 +60,30 @@
   max-width: 100%;
 }
 
+/* A group of pictures, in rows */
+.group {
+  display: grid;
+  gap: 1ch;
+  margin: 2em 0;
+}
+
+.group div {
+  display: flex;
+  gap: 1ch;
+  justify-content: center;
+}
+
+/* Wide pictures get more space than tall ones. This way, all of them have the same height,
+   which is never bigger than a small picture. */
+.group a {
+  flex: var(--ratio) 1 0;
+  max-width: calc(var(--ratio) * 24ch);
+}
+
+.group img {
+  width: 100%;
+}
+
 /* The subtitle of a picture */
 .entry figcaption {
   color: #555;
