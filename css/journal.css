@@ -29,13 +29,47 @@
   white-space: pre-wrap;
 }
 
+.entry figure {
+  margin: 2em 0;
+}
+
 .entry img {
   display: block;
   height: auto;
-  margin: 2em auto;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+/* The longest side of a picture can have a third, half or all of the 72 columns */
+.small img {
+  max-height: 24ch;
+  max-width: 24ch;
+}
+
+.medium img {
+  max-height: 36ch;
+  max-width: 36ch;
+}
+
+.large img {
   max-height: 80vh;
   max-width: 100%;
-  object-fit: contain;
+}
+
+/* The subtitle of a picture */
+.entry figcaption {
+  color: #555;
+  font-size: 0.85em;
+  font-style: italic;
+  line-height: 1.5;
+  margin: 0.8em auto 0;
+  max-width: 48ch;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.entry figcaption:empty {
+  display: none;
 }
 
 .entry + .entry::before {

@@ -24,8 +24,8 @@ function formatDate(date) {
   return new Date(date).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 }
 
-// Like ![my cat](abc-800x600.jpeg)
-const picturePattern = / *!\[([^\]]*)\]\(([\w-]+-(\d+)x(\d+)\.\w+)\) */g;
+// Like ![my cat](abc-800x600.jpeg small). The subtitle and the size are optional.
+const picturePattern = / *!\[(.*?)\]\(([\w-]+-(\d+)x(\d+)\.\w+)(?: (small|medium|large))?\) */g;
 
 // Blank lines separate the paragraphs. Pictures always get a paragraph of their own, even
 // when there's text right before or after them.
@@ -44,13 +44,20 @@ function createParagraphs(text) {
   });
 }
 
-function createPicture(description, name, width, height) {
-  const picture = document.createElement('img');
-  picture.loading = 'lazy'; // Only loads it when it's about to show up
-  picture.src = `${journalURL}/pictures/${name}`;
-  picture.alt = description;
+function createPicture(subtitle, name, width, height, size = 'medium') {
+  const image = document.createElement('img');
+  image.loading = 'lazy'; // Only loads it when it's about to show up
+  image.src = `${journalURL}/pictures/${name}`;
+  image.alt = subtitle;
   // Leaves the right space for the picture before it loads
-  picture.width = width;
-  picture.height = height;
+  image.width = width;
+  image.height = height;
+
+  const caption = document.createElement('figcaption');
+  caption.textContent = subtitle;
+
+  const picture = document.createElement('figure');
+  picture.className = size;
+  picture.append(image, caption);
   return picture;
 }

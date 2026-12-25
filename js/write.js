@@ -130,7 +130,7 @@ function growText() {
 function insertPicture(name) {
   const before = entryText.value.slice(0, entryText.selectionStart).trimEnd();
   const after = entryText.value.slice(entryText.selectionEnd).trimStart();
-  const untilCursor = [before, `![](${name})`].filter(Boolean).join('\n\n') + '\n\n';
+  const untilCursor = [before, `![](${name} medium)`].filter(Boolean).join('\n\n') + '\n\n';
 
   entryText.value = untilCursor + after;
   entryText.setSelectionRange(untilCursor.length, untilCursor.length);
