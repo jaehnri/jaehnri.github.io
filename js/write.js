@@ -125,14 +125,15 @@ function growText() {
   entryText.style.height = `${entryText.scrollHeight}px`;
 }
 
-// Puts a picture in a paragraph of its own, where the cursor is
+// Puts a picture in a paragraph of its own, where the cursor is. The cursor goes to the
+// next paragraph.
 function insertPicture(name) {
   const before = entryText.value.slice(0, entryText.selectionStart).trimEnd();
   const after = entryText.value.slice(entryText.selectionEnd).trimStart();
-  const untilPicture = [before, `![](${name})`].filter(Boolean).join('\n\n');
+  const untilCursor = [before, `![](${name})`].filter(Boolean).join('\n\n') + '\n\n';
 
-  entryText.value = [untilPicture, after].filter(Boolean).join('\n\n');
-  entryText.setSelectionRange(untilPicture.length, untilPicture.length); // The next one goes after it
+  entryText.value = untilCursor + after;
+  entryText.setSelectionRange(untilCursor.length, untilCursor.length);
   editor.dispatchEvent(new Event('input'));
   showPreview(!entryPreview.hidden);
 }
