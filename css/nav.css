@@ -36,3 +36,58 @@
     padding: 14px 4px;
   }
 }
+
+/* The red circle around the journal. circle.js decides when it shows up. */
+#nav a[href="/journal/"] {
+  position: relative;
+}
+
+#journal-circle {
+  color: #e00000;
+  display: none;
+  height: 3.2em;
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  width: 7.6em;
+}
+
+.new-journal #journal-circle {
+  display: block;
+}
+
+#journal-circle svg {
+  fill: none;
+  overflow: visible;
+  stroke: currentColor;
+  stroke-dasharray: 1 2; /* A single dash, as long as the circle, because its pathLength is 1 */
+  stroke-width: 1.6;
+}
+
+#journal-circle span {
+  left: 98%;
+  position: absolute;
+  rotate: -8deg;
+  top: 0;
+}
+
+/* The pen draws the circle, and then NEW! pops up */
+@media (prefers-reduced-motion: no-preference) {
+  .draw-circle #journal-circle svg {
+    animation: draw 0.9s 0.8s ease-in-out backwards;
+  }
+
+  .draw-circle #journal-circle span {
+    animation: pop 0.4s 1.7s backwards;
+  }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+}
+
+@keyframes pop {
+  from { scale: 0; }
+  60% { scale: 1.3; }
+}
