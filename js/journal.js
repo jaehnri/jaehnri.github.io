@@ -7,7 +7,7 @@ function showEntries(text) {
   if (entries.length === 0) {
     journal.textContent = 'nothing here yet, but come back soon :)';
   } else {
-    journal.replaceChildren(...entries.map(createEntry));
+    journal.replaceChildren(...entries.map((entry, i) => createEntry(entry, entries[i - 1])));
   }
 }
 

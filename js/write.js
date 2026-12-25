@@ -211,7 +211,7 @@ async function showEntries() {
   try {
     const response = await fetch(journalURL);
     const entries = await response.json();
-    journal.replaceChildren(...entries.map(entry => createEntryWithButtons(entry,
+    journal.replaceChildren(...entries.map((entry, i) => addButtons(createEntry(entry, entries[i - 1]),
       createButton('edit', () => editEntry(entry)),
       createButton('delete', () => deleteEntry(entry)),
     )));
@@ -221,12 +221,10 @@ async function showEntries() {
   }
 }
 
-function createEntryWithButtons(entry, ...buttons) {
+function addButtons(article, ...buttons) {
   const row = document.createElement('div');
   row.className = 'buttons';
   row.append(...buttons);
-
-  const article = createEntry(entry);
   article.append(row);
   return article;
 }
