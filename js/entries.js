@@ -55,6 +55,17 @@ function createParagraphs(text) {
 }
 
 function createPicture(subtitle, name, width, height, size = 'medium') {
+  const caption = document.createElement('figcaption');
+  caption.textContent = subtitle;
+
+  const picture = document.createElement('figure');
+  picture.className = size;
+  picture.append(createImage(subtitle, name, width, height), caption);
+  return picture;
+}
+
+// An image that opens over the page when it's clicked
+function createImage(subtitle, name, width, height) {
   const image = document.createElement('img');
   image.loading = 'lazy'; // Only loads it when it's about to show up
   image.src = `${journalURL}/pictures/${name}`;
@@ -63,11 +74,25 @@ function createPicture(subtitle, name, width, height, size = 'medium') {
   image.width = width;
   image.height = height;
 
-  const caption = document.createElement('figcaption');
-  caption.textContent = subtitle;
+  const link = document.createElement('a');
+  link.href = image.src;
+  link.ariaLabel = 'open this picture';
+  link.append(image);
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    openPicture(image);
+  });
+  return link;
+}
 
-  const picture = document.createElement('figure');
-  picture.className = size;
-  picture.append(image, caption);
-  return picture;
+// Shows a picture as big as the screen allows. Clicking anywhere or pressing esc closes it.
+const openedPicture = document.createElement('dialog');
+openedPicture.id = 'opened-picture';
+openedPicture.addEventListener('click', () => openedPicture.close());
+openedPicture.addEventListener('close', () => document.activeElement.blur()); // Esc leaves a border in the small one
+document.body.append(openedPicture);
+
+function openPicture(image) {
+  openedPicture.replaceChildren(image.cloneNode());
+  openedPicture.showModal();
 }
