@@ -1,5 +1,5 @@
-// Between the artists, the queue line does one of these acts to get people's attention.
-const acts = [walkCapital, flipLine, walkCat, runLights];
+// Between the artists, the queue line does these acts to get people's attention, in this order.
+const acts = [flipLine, walkCat, beatLine, runLights, walkCapital];
 const rainbow = ['#e00000', '#e87000', '#c79a00', '#009a2b', '#0066ff', '#5b2ee0', '#c000c0'];
 
 // Each letter has its own element, so that the acts can change them one by one
@@ -23,7 +23,7 @@ function getLetters() {
 }
 
 async function startShow() {
-  let nextAct = Math.floor(Math.random() * acts.length); // Each visit starts with a different one
+  let nextAct = 0;
 
   while (true) {
     await wait(artistTime);
@@ -72,13 +72,17 @@ function capitalize(start, count, colors) {
   });
 }
 
+// Tells how big the line can get. On phones, it stops at the edges of the screen.
+function getBigSize() {
+  const letters = getLetters();
+  const lineWidth = letters[0].getBoundingClientRect().width * letters.length;
+  return Math.min(1.6, queueLine.parentElement.offsetWidth / lineWidth);
+}
+
 // The line flips over and grows, with another artist and all the colors, and lands in black again
 async function flipLine() {
-  // On phones, the line grows until the edges of the screen
-  const letterWidth = getLetters()[0].getBoundingClientRect().width;
   showNextArtist();
-  const lineWidth = letterWidth * getLetters().length;
-  const size = Math.min(1.6, queueLine.parentElement.offsetWidth / lineWidth);
+  const size = getBigSize();
 
   const timing = { duration: 1800, easing: 'ease-in-out' };
   queueLine.animate({ color: ['black', ...rainbow, 'black'] }, timing);
@@ -91,6 +95,27 @@ async function flipLine() {
     { transform: `${view} rotateX(360deg) scale(1)`, offset: 1 },
   ], timing);
   await flip.finished;
+}
+
+// The line beats twice like a heart, with a small beat and a big one, while a rainbow runs
+// through the letters. It also brings another artist and lands in black again.
+async function beatLine() {
+  showNextArtist();
+  const bigSize = getBigSize();
+  const smallSize = 1 + (bigSize - 1) / 2;
+  const duration = 1200;
+
+  getLetters().forEach((letter, i) => {
+    const colors = rainbow.map((_, step) => rainbow[(i + step) % rainbow.length]);
+    letter.animate({ color: ['black', ...colors, 'black'] }, 2 * duration);
+  });
+
+  const beat = {
+    transform: [1, smallSize, 1, bigSize, 1].map(size => `scale(${size})`),
+    offset: [0, 0.15, 0.3, 0.5, 1],
+    easing: 'ease-in-out',
+  };
+  await queueLine.animate(beat, { duration, iterations: 2 }).finished;
 }
 
 // Chuvi walks on top of the line, and the letters under him turn into capitals and into
