@@ -1,4 +1,4 @@
-// Lets visitors put a song in my queue while I'm listening to something.
+// Lets visitors put a song in my queue, or recommend one when I'm not listening to anything.
 const backendURL = 'https://website-backend-925461270715.us-central1.run.app';
 
 const queueAnswer = document.getElementById('queue-answer');
@@ -13,7 +13,15 @@ let searchTimeout; // To prevent a search for every letter
 
 function updateQueueLine() {
   const isListening = Boolean(currentTrackData && currentTrackData.is_playing);
-  queueLine.hidden = !isListening || !queueForm.hidden;
+  queueLine.hidden = !currentTrackData || !queueForm.hidden;
+
+  // Without a queue, the page asks for a recommendation instead
+  for (const words of document.querySelectorAll('.if-listening')) {
+    words.hidden = !isListening;
+  }
+  for (const words of document.querySelectorAll('.if-not-listening')) {
+    words.hidden = isListening;
+  }
 
   if (isListening && currentTrackData.picked_by_visitor && myPicks.has(currentTrackData.url)) {
     document.getElementById('explanation').textContent = 'Now listening, picked by you!!';
@@ -107,16 +115,15 @@ function moveMark(step) {
 
 function addSong(song) {
   closeQueueForm();
-  queueAnswer.textContent = `putting "${song.song}" in my queue...`;
+  queueAnswer.textContent = `adding "${song.song}"...`;
 
   // A plain body, so that the browser doesn't have to ask the backend for permission first
   fetch(`${backendURL}/queue`, { method: 'POST', body: JSON.stringify({ id: song.id }) })
     .then(response => response.json())
     .then(({ queued }) => {
       myPicks.add(song.url);
-      queueAnswer.textContent = queued
-        ? `"${song.song}" is queued. you made my day :)))`
-        : `thank you!! i can't play it right now, but i saved "${song.song}" for later <3`;
+      // Every song goes to my playlist, so nothing gets lost if it can't be queued
+      queueAnswer.textContent = `"${song.song}" is ${queued ? 'queued' : 'saved for later'}. you made my day :)))`;
       queueWish.textContent = 'one more? :)';
     })
     .catch(error => {
