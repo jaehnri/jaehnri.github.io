@@ -45,9 +45,34 @@
   text-align: center;
 }
 
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 3ch;
+}
+
+.buttons button {
+  background: none;
+  border: 0;
+  color: black;
+  cursor: pointer;
+  font: inherit;
+  padding: 6px 0;
+  text-decoration: underline;
+}
+
+.buttons button:hover {
+  color: #555;
+}
+
 /* Phones */
 @media (max-width: 680px) {
   #journal {
     margin-top: 12px;
+  }
+
+  /* Bigger targets for fingers */
+  .buttons button {
+    padding: 13px 0;
   }
 }

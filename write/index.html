@@ -1,0 +1,51 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="https://github.com/jaehnri.png">
+  <title>Write</title>
+  <link rel="stylesheet" type="text/css" href="/css/nav.css">
+  <link rel="stylesheet" type="text/css" href="/css/journal.css">
+  <link rel="stylesheet" type="text/css" href="/css/write.css">
+  <link rel="stylesheet" type="text/css" href="/css/page-contents.css">
+  <link rel="stylesheet" type="text/css" href="/css/style.css">
+</head>
+<body>
+  <div id="nav">
+    <a href="/"> home </a>
+    <a href="/me/"> about </a>
+    <a href="/journal/"> journal </a>
+  </div>
+
+  <div id="page-contents">
+    <div id="login">
+      <div id="login-message">. . .</div>
+      <div id="login-button"></div>
+    </div>
+
+    <div id="editor" class="entry" hidden>
+      <header>
+        <input id="entry-date" type="date" aria-label="date" required>
+        <input id="entry-title" type="text" placeholder="a title, if you want" autocomplete="off">
+      </header>
+      <textarea id="entry-text" placeholder="dear journal..." aria-label="text" required></textarea>
+      <div id="entry-preview" hidden></div>
+      <div class="buttons">
+        <button id="publish-button" type="button">publish</button>
+        <button id="preview-button" type="button">preview</button>
+        <button id="picture-button" type="button">add a picture</button>
+        <button id="cancel-button" type="button">never mind</button>
+        <input id="picture-input" type="file" accept="image/*" hidden>
+      </div>
+      <div id="editor-answer" role="status"></div>
+    </div>
+
+    <div id="journal"></div>
+  </div>
+  <script src="https://accounts.google.com/gsi/client"></script>
+  <script src="/js/entries.js"></script>
+  <script src="/js/pictures.js"></script>
+  <script src="/js/write.js"></script>
+</body>
+</html>
