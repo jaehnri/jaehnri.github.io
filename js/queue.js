@@ -136,6 +136,7 @@ queueLine.addEventListener('click', openQueueForm);
 document.getElementById('queue-close').addEventListener('click', closeQueueForm);
 
 queueSearch.addEventListener('input', () => {
+  markSong(null); // So that Enter doesn't pick a song from the old search
   clearTimeout(searchTimeout);
   searchTimeout = setTimeout(searchSongs, 300);
 });
