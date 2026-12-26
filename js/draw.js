@@ -103,7 +103,7 @@ async function sendDrawing(event) {
     }
 
     closeDrawForm();
-    drawLine.textContent = 'draw another one? :)';
+    drawLine.replaceChildren(...splitLetters('draw another one? :)'));
     drawAnswer.textContent = "thank you!! it'll show up here after i see it";
   } catch (error) {
     console.error('Error sending the drawing:', error);
@@ -123,3 +123,6 @@ drawLine.addEventListener('click', openDrawForm);
 drawForm.addEventListener('submit', sendDrawing);
 document.getElementById('draw-again').addEventListener('click', startOver);
 document.getElementById('draw-close').addEventListener('click', closeDrawForm);
+
+drawLine.replaceChildren(...splitLetters(drawLine.textContent));
+startShow(); // In acts.js

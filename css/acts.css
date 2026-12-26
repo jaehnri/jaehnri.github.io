@@ -1,0 +1,18 @@
+/* A line that does the acts of acts.js. Its padding leaves an empty row above and below it,
+   for the ASCII art. */
+.stage {
+  position: relative;
+}
+
+.art {
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: pre;
+}
+
+[hidden] + .art {
+  display: none;
+}

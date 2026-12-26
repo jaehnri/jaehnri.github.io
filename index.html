@@ -4,6 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="https://github.com/jaehnri.png">
   <title>J J</title>
+  <link rel="stylesheet" type="text/css" href="css/acts.css">
   <link rel="stylesheet" type="text/css" href="css/nav.css">
   <link rel="stylesheet" type="text/css" href="css/now-playing.css">
   <link rel="stylesheet" type="text/css" href="css/queue.css">
@@ -40,7 +41,7 @@
 
     <div id="queue">
       <div id="queue-answer" role="status"></div>
-      <div id="queue-stage">
+      <div class="stage">
         <button id="queue-line" type="button" aria-label="recommend me a song, it would make my day" hidden>
           <span class="if-listening">put </span>
           <span class="if-not-listening">recommend me </span>
@@ -51,7 +52,7 @@
           <span class="if-listening"> in my queue</span>
           <span id="queue-wish">it would make my day!! :)</span>
         </button>
-        <div id="queue-art" aria-hidden="true"></div>
+        <div class="art" data-rows="4" aria-hidden="true"></div>
       </div>
       <form id="queue-form" hidden>
         <label>

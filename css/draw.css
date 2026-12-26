@@ -1,6 +1,7 @@
 #draw {
-  margin-bottom: 48px;
+  margin-bottom: 36px;
   text-align: center;
+  width: 100%;
 }
 
 #draw-line {
@@ -9,7 +10,8 @@
   color: black;
   cursor: pointer;
   font: inherit;
-  padding: 6px;
+  padding: 18px 0; /* Leaves an empty row above and below, for the ASCII art */
+  text-decoration: underline;
 }
 
 #draw-line:hover {
@@ -68,7 +70,7 @@
 /* Phones: iPhones zoom in on inputs with smaller letters */
 @media (max-width: 680px) {
   #draw {
-    margin-bottom: 24px;
+    margin-bottom: 12px;
   }
 
   #draw-message,

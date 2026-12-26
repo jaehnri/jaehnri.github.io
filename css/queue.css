@@ -23,23 +23,6 @@
   padding: 18px 0;
 }
 
-#queue-stage {
-  position: relative;
-}
-
-#queue-art {
-  left: 50%;
-  pointer-events: none;
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-  white-space: pre;
-}
-
-#queue-line[hidden] + #queue-art {
-  display: none;
-}
-
 #queue button:hover {
   color: #555;
 }
