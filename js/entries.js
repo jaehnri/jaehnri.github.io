@@ -37,15 +37,21 @@ function formatDate(date) {
 // Like ![my cat](abc-800x600.jpeg small). The subtitle and the size are optional.
 const picturePattern = / *!\[(.*?)\]\(([\w-]+-(\d+)x(\d+)\.\w+)(?: (small|medium|large))?\) */g;
 
-// Blank lines separate the paragraphs. Pictures always get a paragraph of their own, even
-// when there's text right before or after them.
+// Pictures without a blank line between them
+const groupPattern = new RegExp(`(${picturePattern.source}\n?)+`, 'g');
+
+// Blank lines separate the paragraphs. Pictures and groups of pictures always get a paragraph
+// of their own, even when there's text right before or after them.
 function createParagraphs(text) {
-  const paragraphs = text.replace(picturePattern, '\n\n$&\n\n').split(/\n\s*\n/);
+  const paragraphs = text.replace(groupPattern, '\n\n$&\n\n').split(/\n\s*\n/);
 
   return paragraphs.filter(Boolean).map(paragraph => {
-    const [picture] = paragraph.matchAll(picturePattern);
-    if (picture) {
-      return createPicture(...picture.slice(1));
+    const pictures = [...paragraph.matchAll(picturePattern)];
+    if (pictures.length > 1) {
+      return createGroup(pictures);
+    }
+    if (pictures.length === 1) {
+      return createPicture(...pictures[0].slice(1));
     }
 
     const p = document.createElement('p');
@@ -62,6 +68,25 @@ function createPicture(subtitle, name, width, height, size = 'medium') {
   picture.className = size;
   picture.append(createImage(subtitle, name, width, height), caption);
   return picture;
+}
+
+// Small pictures side by side. They're split evenly in rows, so that none of them is alone.
+function createGroup(pictures) {
+  const group = document.createElement('div');
+  group.className = 'group';
+
+  const maxInRow = matchMedia('(max-width: 680px)').matches ? 3 : 5;
+  for (let rows = Math.ceil(pictures.length / maxInRow); rows > 0; rows--) {
+    const inThisRow = pictures.splice(0, Math.ceil(pictures.length / rows));
+    const row = document.createElement('div');
+    row.append(...inThisRow.map(([, subtitle, name, width, height]) => {
+      const image = createImage(subtitle, name, width, height);
+      image.style.setProperty('--ratio', width / height);
+      return image;
+    }));
+    group.append(row);
+  }
+  return group;
 }
 
 // An image that opens over the page when it's clicked

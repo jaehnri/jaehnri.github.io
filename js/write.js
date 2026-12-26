@@ -128,7 +128,12 @@ function loadDraft() {
 
 function showPreview(isPreview) {
   entryPreview.replaceChildren(...createParagraphs(entryText.value.trim()));
-  entryPreview.querySelectorAll('figure').forEach(addPictureOptions);
+  entryPreview.querySelectorAll('img').forEach((image, index) => {
+    const picture = image.closest('figure');
+    if (picture) { // Groups don't have subtitles and sizes
+      addPictureOptions(picture, index);
+    }
+  });
   entryPreview.hidden = !isPreview;
   entryText.hidden = isPreview;
   previewButton.textContent = isPreview ? 'keep writing' : 'preview';
@@ -141,12 +146,13 @@ function growText() {
   entryText.style.height = `${entryText.scrollHeight}px`;
 }
 
-// Puts a picture in a paragraph of its own, where the cursor is. The cursor goes to the
-// next paragraph.
-function insertPicture(name) {
+// Puts a picture or a group in a paragraph of its own, where the cursor is. The cursor goes
+// to the next paragraph.
+function insertPictures(names) {
   const before = entryText.value.slice(0, entryText.selectionStart).trimEnd();
   const after = entryText.value.slice(entryText.selectionEnd).trimStart();
-  const untilCursor = [before, `![](${name} medium)`].filter(Boolean).join('\n\n') + '\n\n';
+  const pictures = names.map(name => `![](${name})`).join('\n');
+  const untilCursor = [before, pictures].filter(Boolean).join('\n\n') + '\n\n';
 
   entryText.value = untilCursor + after;
   entryText.setSelectionRange(untilCursor.length, untilCursor.length);
@@ -222,15 +228,24 @@ document.getElementById('cancel-button').addEventListener('click', () => {
 document.getElementById('picture-button').addEventListener('click', () => pictureInput.click());
 
 pictureInput.addEventListener('change', async () => {
-  editorAnswer.textContent = 'sending the picture...';
+  const files = [...pictureInput.files];
+  const names = [];
   try {
-    const response = await send('POST', '/pictures', await shrinkPicture(pictureInput.files[0]));
-    const { name } = await response.json();
-    insertPicture(name);
-    editorAnswer.textContent = 'you can choose its size and write a subtitle in the preview :)';
+    for (const file of files) {
+      editorAnswer.textContent = `sending ${names.length + 1} of ${files.length}...`;
+      const response = await send('POST', '/pictures', await shrinkPicture(file));
+      const { name } = await response.json();
+      names.push(name);
+    }
+
+    insertPictures(names);
+    editorAnswer.textContent = names.length > 1
+      ? "they're a group now :) an empty line between two pictures separates them"
+      : 'you can choose its size and write a subtitle in the preview :)';
   } catch (error) {
-    console.error('Error sending the picture:', error);
-    editorAnswer.textContent = "oh no, i couldn't send this picture :( maybe try another one?";
+    console.error('Error sending the pictures:', error);
+    const failed = files[names.length].name;
+    editorAnswer.textContent = `oh no, i couldn't send ${failed} :( maybe try without it?`;
   }
   pictureInput.value = ''; // So that choosing the same picture again works
 });
