@@ -80,7 +80,7 @@ function updateProgressBar() {
     const pageWidth = document.getElementById('page-contents').clientWidth;
     const progressBarLength = Math.min(100, Math.floor(pageWidth / characterWidth) - 2);
     const playedRatio = progress / duration;
-    const playedChars = Math.round(playedRatio * progressBarLength);
+    const playedChars = Math.min(progressBarLength, Math.round(playedRatio * progressBarLength));
     const remainingChars = progressBarLength - playedChars;
     const progressBar = '='.repeat(playedChars) + '-'.repeat(remainingChars);
 
@@ -91,6 +91,7 @@ function updateProgressBar() {
     }
 
     progressBarDiv.textContent = `[${progressBar}]`;
+    document.getElementById('now-playing').className = currentTrackData.is_playing ? 'playing' : 'stopped';
 
     // Only when the song changes. Replacing the link twice a second would lose clicks.
     if (songInfoDiv.querySelector('a')?.href !== currentTrackData.url) {

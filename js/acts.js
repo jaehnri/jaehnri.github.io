@@ -129,6 +129,8 @@ async function beatLine(changeWords) {
 // Chuvi walks on top of the line, and the letters under him turn into capitals and into
 // a rainbow. He comes in from the left, sits for a while in the middle and leaves on the right.
 async function walkCat(changeWords) {
+  document.body.classList.add('chuvi-is-walking'); // So he can't be sleeping on the song's bar
+
   const lineLength = getLetters().length;
   const catLength = 7;
   const middle = Math.floor((lineLength - catLength) / 2);
@@ -149,6 +151,7 @@ async function walkCat(changeWords) {
   }
 
   drawArt('');
+  document.body.classList.remove('chuvi-is-walking');
   capitalize(0, 0);
   changeWords();
 }
