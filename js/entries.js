@@ -1,7 +1,21 @@
 // Turns the entries of the journal into HTML.
 const journalURL = 'https://website-backend-925461270715.us-central1.run.app/journal';
 
-function createEntry(entry) {
+// The previous entry is the one right above it, if there's any
+function createEntry(entry, previousEntry) {
+  const article = document.createElement('article');
+  article.className = 'entry';
+
+  // Each day shows its date only once, but an entry with a title always has its own header
+  if (entry.title || entry.date !== previousEntry?.date) {
+    article.append(createHeader(entry));
+  }
+
+  article.append(...createParagraphs(entry.text));
+  return article;
+}
+
+function createHeader(entry) {
   const date = document.createElement('time');
   date.dateTime = entry.date;
   date.textContent = formatDate(entry.date);
@@ -11,11 +25,7 @@ function createEntry(entry) {
 
   const header = document.createElement('header');
   header.append(date, title);
-
-  const article = document.createElement('article');
-  article.className = 'entry';
-  article.append(header, ...createParagraphs(entry.text));
-  return article;
+  return header;
 }
 
 // 2026-12-21 becomes 21 December 2026

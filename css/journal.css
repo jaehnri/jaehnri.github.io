@@ -79,6 +79,11 @@
   text-align: center;
 }
 
+/* Entries without a header are from the same day as the one above, so they stay closer to it */
+.entry + .entry:not(:has(header))::before {
+  margin: 2.5em 0;
+}
+
 .buttons {
   display: flex;
   flex-wrap: wrap;
