@@ -22,13 +22,19 @@ function getLetters() {
   return [...line.querySelectorAll(':not([hidden]) > .letter')];
 }
 
-// changeWords is for the home page, where the line also shows a new artist now and then
+// changeWords is for the home page, where the line asks for something new now and then
 async function startShow(changeWords = () => {}) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     return;
   }
 
-  let nextAct = 0;
+  // The first act comes early and keeps the words, so that they're the first thing people see
+  await wait(400);
+  if (!isBusy()) {
+    await acts[0](() => {});
+    await wait(pause);
+  }
+  let nextAct = 1;
 
   while (true) {
     await wait(pause);

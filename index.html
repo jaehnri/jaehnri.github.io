@@ -42,24 +42,17 @@
     <div id="queue">
       <div id="queue-answer" role="status"></div>
       <div class="stage">
-        <button id="queue-line" type="button" aria-label="recommend me a song, it would make my day" hidden>
-          <span class="if-listening">put </span>
-          <span class="if-not-listening">recommend me </span>
-          <span id="queue-word">
-            <span class="if-listening">something</span>
-            <span class="if-not-listening">a song</span>
-          </span>
-          <span class="if-listening"> in my queue</span>
+        <button id="queue-line" type="button" aria-label="recommend me a song or album you love, it would make my day">
+          <span id="queue-before">recommend me </span>
+          <span id="queue-word">a song or album you love</span><span id="queue-after">!!</span>
           <span id="queue-wish">it would make my day!! :)</span>
         </button>
         <div class="art" data-rows="4" aria-hidden="true"></div>
       </div>
       <form id="queue-form" hidden>
         <label>
-          <span class="if-listening">put</span>
-          <span class="if-not-listening">recommend me</span>
-          <input id="queue-search" type="text" maxlength="250" placeholder="a song or an artist" autocomplete="off">
-          <span class="if-listening">in my queue</span>
+          <span>recommend me</span>
+          <input id="queue-search" type="text" maxlength="250" placeholder="a song or an album" autocomplete="off">
         </label>
         <div id="queue-results"></div>
         <button id="queue-close" type="button">never mind</button>

@@ -1,10 +1,15 @@
-// Suggests the artists I listen to the most: "put Men I Trust in my queue".
+// Changes what the line asks for. The artists I listen to the most take turns with other things,
+// so that people know what they can recommend.
+const queueBefore = document.getElementById('queue-before');
 const queueWord = document.getElementById('queue-word');
+const queueAfter = document.getElementById('queue-after');
+
+const ideas = ['your favorite song', 'an album you love', 'a song to dance to', 'a song for rainy days'];
 let artists = [];
 let artistsLeft = []; // The ones who haven't shown up in this round
-let currentArtist; // The line starts with "something"
+let currentArtist; // If the line is showing one
 
-for (const words of queueLine.querySelectorAll('.if-listening, .if-not-listening')) {
+for (const words of [queueBefore, queueWord, queueAfter]) {
   words.replaceChildren(...splitLetters(words.textContent));
 }
 
@@ -18,23 +23,32 @@ function pickArtist() {
   return artistsLeft.splice(index, 1)[0];
 }
 
-function showNextArtist() {
+function pickIdea() {
+  const idea = ideas.shift();
+  ideas.push(idea);
+  return idea;
+}
+
+function showNextWords() {
   if (isBusy()) {
     return;
   }
 
+  currentArtist = currentArtist ? null : pickArtist();
+  const isListening = currentTrackData?.is_playing;
+  queueBefore.replaceChildren(...splitLetters(isListening ? 'put ' : 'recommend me '));
+  queueAfter.replaceChildren(...splitLetters(isListening ? ' in my queue' : ''));
+
   const oldWidth = queueWord.offsetWidth;
-  currentArtist = pickArtist();
+  const word = document.createElement('span');
+  word.append(...splitLetters(currentArtist || pickIdea()));
+  word.style.display = 'inline-block';
+  queueWord.replaceChildren(word);
 
-  const name = document.createElement('span');
-  name.append(...splitLetters(currentArtist));
-  name.style.display = 'inline-block';
-  queueWord.replaceChildren(name);
-
-  // The name rolls in from below while the rest of the line makes room for it
+  // The word rolls in from below while the rest of the line makes room for it
   const animation = { duration: 300, easing: 'ease-out' };
   queueWord.animate([{ width: `${oldWidth}px` }, { width: `${queueWord.offsetWidth}px` }], animation);
-  name.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], animation);
+  word.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], animation);
 }
 
 // Clicking an artist searches for their songs. Typing replaces the name.
@@ -46,14 +60,14 @@ queueLine.addEventListener('click', () => {
   }
 });
 
+// The show doesn't wait for the artists, since the backend can take a while to wake up
+startShow(showNextWords); // In acts.js
+
 fetch(`${backendURL}/top-artists`)
   .then(response => response.json())
   .then(names => {
     artists = names;
-    if (artists.length > 1) {
-      startShow(showNextArtist); // In acts.js
-    }
   })
   .catch(error => {
-    console.error('Error fetching the artists:', error); // The line keeps saying "something"
+    console.error('Error fetching the artists:', error); // The line keeps asking for the other things
   });

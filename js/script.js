@@ -69,16 +69,17 @@ function updateProgressBar() {
   const progressBarDiv = document.getElementById('progress-bar');
   const songInfoDiv = document.getElementById('song-info');
 
+  // Use 100 characters, or as many as fit on phones. They're about 0.6 times as wide as the font size.
+  const characterWidth = 0.62 * parseFloat(getComputedStyle(progressBarDiv).fontSize);
+  const pageWidth = document.getElementById('page-contents').clientWidth;
+  const progressBarLength = Math.min(100, Math.floor(pageWidth / characterWidth) - 2);
+
   if (currentTrackData) {
     const progress = currentTrackData.progress_ms;
     const duration = currentTrackData.song_duration_ms;
     const artist = currentTrackData.artist;
     const song = currentTrackData.song;
 
-    // Use 100 characters, or as many as fit on phones. They're about 0.6 times as wide as the font size.
-    const characterWidth = 0.62 * parseFloat(getComputedStyle(progressBarDiv).fontSize);
-    const pageWidth = document.getElementById('page-contents').clientWidth;
-    const progressBarLength = Math.min(100, Math.floor(pageWidth / characterWidth) - 2);
     const playedRatio = progress / duration;
     const playedChars = Math.round(playedRatio * progressBarLength);
     const remainingChars = progressBarLength - playedChars;
@@ -98,7 +99,7 @@ function updateProgressBar() {
     }
   } else {
     explanationDiv.textContent = '';
-    progressBarDiv.textContent = '';
+    progressBarDiv.textContent = `[${'-'.repeat(progressBarLength)}]`;
     songInfoDiv.textContent = '';
   }
 
@@ -131,11 +132,10 @@ function incrementProgressBar() {
   }
 }
 
-// Start with the song from the previous page, so it doesn't blink when changing pages
+// Start with the song from the previous page, so it doesn't blink when changing pages. In the
+// first page, start with an empty bar.
 const savedTrack = loadTrack();
-if (savedTrack) {
-  showTrack(savedTrack.data);
-}
+showTrack(savedTrack ? savedTrack.data : null);
 
 // Fetch the data initially, unless the previous page has just done it
 if (!savedTrack || savedTrack.isOld) {
