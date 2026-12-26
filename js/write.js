@@ -303,6 +303,7 @@ async function showEntries() {
     journal.replaceChildren(...entries.map((entry, i) => addButtons(createEntry(entry, entries[i - 1]),
       createButton('edit', () => editEntry(entry)),
       createButton('delete', () => deleteEntry(entry)),
+      createButton('post to stories', () => postToStories(entry)),
     )));
   } catch (error) {
     console.error('Error fetching the journal:', error);
