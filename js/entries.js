@@ -48,8 +48,9 @@ function formatDate(date) {
   return new Date(date).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 }
 
-// Like ![my cat](abc-800x600.jpeg small). The subtitle and the size are optional.
-const picturePattern = / *!\[(.*?)\]\(([\w-]+-(\d+)x(\d+)\.\w+)(?: (small|medium|large))?\) */g;
+// Like ![my cat](abc-800x600.jpeg small){he hates baths}. Only the name is mandatory. The subtitle
+// is always below the picture, but the caption only shows up when someone clicks it.
+const picturePattern = / *!\[(.*?)\]\(([\w-]+-(\d+)x(\d+)\.\w+)(?: (small|medium|large))?\)(?:\{(.*?)\})? */g;
 
 // Pictures without a blank line between them
 const groupPattern = new RegExp(`(${picturePattern.source}\n?)+`, 'g');
@@ -74,13 +75,13 @@ function createParagraphs(text) {
   });
 }
 
-function createPicture(subtitle, name, width, height, size = 'medium') {
-  const caption = document.createElement('figcaption');
-  caption.textContent = subtitle;
+function createPicture(subtitle, name, width, height, size = 'medium', caption) {
+  const figcaption = document.createElement('figcaption');
+  figcaption.textContent = subtitle;
 
   const picture = document.createElement('figure');
   picture.className = size;
-  picture.append(createImage(subtitle, name, width, height), caption);
+  picture.append(createImage(subtitle, name, width, height, caption), figcaption);
   return picture;
 }
 
@@ -93,8 +94,8 @@ function createGroup(pictures) {
   for (let rows = Math.ceil(pictures.length / maxInRow); rows > 0; rows--) {
     const inThisRow = pictures.splice(0, Math.ceil(pictures.length / rows));
     const row = document.createElement('div');
-    row.append(...inThisRow.map(([, subtitle, name, width, height]) => {
-      const image = createImage(subtitle, name, width, height);
+    row.append(...inThisRow.map(([, subtitle, name, width, height, , caption]) => {
+      const image = createImage(subtitle, name, width, height, caption);
       image.style.setProperty('--ratio', width / height);
       return image;
     }));
@@ -104,11 +105,12 @@ function createGroup(pictures) {
 }
 
 // An image that opens over the page when it's clicked
-function createImage(subtitle, name, width, height) {
+function createImage(subtitle, name, width, height, caption = '') {
   const image = document.createElement('img');
   image.loading = 'lazy'; // Only loads it when it's about to show up
   image.src = `${journalURL}/pictures/${name}`;
-  image.alt = subtitle;
+  image.alt = caption || subtitle;
+  image.dataset.caption = caption;
   // Leaves the right space for the picture before it loads
   image.width = width;
   image.height = height;
@@ -124,7 +126,8 @@ function createImage(subtitle, name, width, height) {
   return link;
 }
 
-// Shows a picture as big as the screen allows. Clicking anywhere or pressing esc closes it.
+// Shows a picture as big as the screen allows, and its caption. Clicking anywhere or pressing esc
+// closes it.
 const openedPicture = document.createElement('dialog');
 openedPicture.id = 'opened-picture';
 openedPicture.addEventListener('click', () => openedPicture.close());
@@ -132,6 +135,8 @@ openedPicture.addEventListener('close', () => document.activeElement.blur()); //
 document.body.append(openedPicture);
 
 function openPicture(image) {
-  openedPicture.replaceChildren(image.cloneNode());
+  const caption = document.createElement('p');
+  caption.textContent = image.dataset.caption;
+  openedPicture.replaceChildren(image.cloneNode(), caption);
   openedPicture.showModal();
 }
