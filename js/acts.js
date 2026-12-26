@@ -12,14 +12,13 @@ function splitLetters(text) {
   });
 }
 
-for (const node of [...queueLine.childNodes]) {
-  if (node.nodeType === Node.TEXT_NODE) {
-    node.replaceWith(...splitLetters(node.data));
-  }
+for (const words of queueLine.querySelectorAll('.if-listening, .if-not-listening')) {
+  words.replaceChildren(...splitLetters(words.textContent));
 }
 
+// Only the ones that are showing
 function getLetters() {
-  return [...queueLine.querySelectorAll('.letter')];
+  return [...queueLine.querySelectorAll(':not([hidden]) > .letter')];
 }
 
 async function startShow() {
@@ -61,8 +60,11 @@ async function walkCapital() {
 // Turns some letters of the line into capitals, and all the others back to normal.
 // Spotify asks to keep the artists' names as they are, so those only change colors.
 function capitalize(start, count, colors) {
-  getLetters().forEach((letter, i) => {
-    const isCapital = i >= start && i < start + count;
+  const letters = getLetters();
+  // Also goes through the hidden ones, in case the words change in the middle of an act
+  queueLine.querySelectorAll('.letter').forEach(letter => {
+    const i = letters.indexOf(letter);
+    const isCapital = i >= Math.max(0, start) && i < start + count;
     if (!isCapital && letter.style.color) {
       letter.animate({ color: [letter.style.color, 'black'] }, 800); // The color fades away
     }
