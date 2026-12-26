@@ -68,6 +68,7 @@
 
 #waiting {
   max-width: 72ch;
+  text-align: center;
   width: 100%;
 }
 
