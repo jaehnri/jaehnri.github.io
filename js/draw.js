@@ -1,0 +1,125 @@
+// Lets visitors draw something for me. I have to approve it before it shows up in the journal.
+const drawLine = document.getElementById('draw-line');
+const drawForm = document.getElementById('draw-form');
+const drawPaper = document.getElementById('draw-paper');
+const drawAnswer = document.getElementById('draw-answer');
+
+// The paper has 2 pixels for each one on the screen, so that the lines look sharp on phones
+const paperScale = 2;
+const pen = drawPaper.getContext('2d');
+pen.lineCap = 'round';
+pen.lineWidth = 3 * paperScale;
+
+let isBlank = true;
+let lineEnd = null; // Where the line ends, or null if nobody is drawing
+let lastPosition; // Where the pointer was
+
+function getPosition(event) {
+  return { x: event.offsetX * paperScale, y: event.offsetY * paperScale };
+}
+
+function startLine(event) {
+  // Only the left button or the first finger
+  if (event.button !== 0 || !event.isPrimary) {
+    return;
+  }
+
+  drawPaper.setPointerCapture(event.pointerId); // The line can leave the paper and come back
+  lineEnd = lastPosition = getPosition(event);
+  isBlank = false;
+  drawAnswer.textContent = '';
+
+  // A line without length doesn't show up, so a dot is a circle
+  pen.beginPath();
+  pen.arc(lineEnd.x, lineEnd.y, pen.lineWidth / 2, 0, 2 * Math.PI);
+  pen.fill();
+}
+
+// Going only halfway to the pointer makes the corners round
+function continueLine(event) {
+  if (!lineEnd || !event.isPrimary) {
+    return;
+  }
+
+  const position = getPosition(event);
+  drawCurve({ x: (lastPosition.x + position.x) / 2, y: (lastPosition.y + position.y) / 2 });
+  lastPosition = position;
+}
+
+function finishLine(event) {
+  if (!lineEnd || !event.isPrimary) {
+    return;
+  }
+
+  drawCurve(lastPosition);
+  lineEnd = null;
+}
+
+function drawCurve(end) {
+  pen.beginPath();
+  pen.moveTo(lineEnd.x, lineEnd.y);
+  pen.quadraticCurveTo(lastPosition.x, lastPosition.y, end.x, end.y);
+  pen.stroke();
+  lineEnd = end;
+}
+
+function startOver() {
+  pen.clearRect(0, 0, drawPaper.width, drawPaper.height);
+  isBlank = true;
+  drawAnswer.textContent = '';
+}
+
+function openDrawForm() {
+  startOver();
+  drawLine.hidden = true;
+  drawForm.hidden = false;
+}
+
+function closeDrawForm() {
+  drawForm.reset();
+  drawForm.hidden = true;
+  drawLine.hidden = false;
+  drawAnswer.textContent = '';
+}
+
+async function sendDrawing(event) {
+  event.preventDefault();
+  if (isBlank) {
+    drawAnswer.textContent = 'the paper is blank! draw something first :)';
+    return;
+  }
+
+  drawForm.hidden = true; // So that nobody sends it twice
+  drawAnswer.textContent = 'sending...';
+  const picture = drawPaper.toDataURL().split(',')[1]; // Only the base64 part
+  const name = document.getElementById('draw-name').value;
+  const message = document.getElementById('draw-message').value;
+
+  try {
+    // A plain body, so that the browser doesn't have to ask the backend for permission first
+    const response = await fetch(`${journalURL}/drawings`, { method: 'POST', body: JSON.stringify({ picture, name, message }) });
+    if (!response.ok) {
+      throw new Error(`the backend returned ${response.status}`);
+    }
+
+    closeDrawForm();
+    drawLine.textContent = 'draw another one? :)';
+    drawAnswer.textContent = "thank you!! it'll show up here after i see it";
+  } catch (error) {
+    console.error('Error sending the drawing:', error);
+    drawForm.hidden = false;
+    drawAnswer.textContent = "oh no, i couldn't get your drawing :( maybe try again?";
+  }
+}
+
+// Otherwise, phones take a quick line for a scroll and ignore the next tap
+drawPaper.addEventListener('touchstart', event => event.preventDefault());
+
+drawPaper.addEventListener('pointerdown', startLine);
+drawPaper.addEventListener('pointermove', continueLine);
+drawPaper.addEventListener('pointerup', finishLine);
+drawPaper.addEventListener('pointercancel', finishLine);
+drawLine.addEventListener('click', openDrawForm);
+drawForm.addEventListener('submit', sendDrawing);
+document.getElementById('draw-again').addEventListener('click', startOver);
+document.getElementById('draw-close').addEventListener('click', closeDrawForm);

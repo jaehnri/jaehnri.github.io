@@ -1,0 +1,78 @@
+#draw {
+  margin-bottom: 48px;
+  text-align: center;
+}
+
+#draw-line {
+  background: none;
+  border: 0;
+  color: black;
+  cursor: pointer;
+  font: inherit;
+  padding: 6px;
+}
+
+#draw-line:hover {
+  color: #555;
+}
+
+/* The paper, the message and the name look like a single card */
+#draw-paper,
+#draw-message,
+#draw-name {
+  border: 1px solid black;
+  display: block;
+  margin: 0 auto;
+  width: 256px;
+}
+
+#draw-paper {
+  cursor: crosshair;
+  height: 256px;
+  touch-action: none; /* So that fingers draw instead of scrolling */
+}
+
+#draw-message,
+#draw-name {
+  border-radius: 0;
+  border-top: 0;
+  box-sizing: content-box;
+  color: black;
+  font: inherit;
+  padding: 10px 0;
+  resize: none;
+  text-align: center;
+}
+
+/* Thinner than what browsers do, so that it still looks like a card */
+#draw-message:focus,
+#draw-name:focus {
+  outline: 1px solid;
+}
+
+#draw .buttons {
+  gap: 0 2ch;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+#draw-answer {
+  font-style: italic;
+  text-wrap: balance;
+}
+
+#draw-answer:not(:empty) {
+  margin-top: 12px;
+}
+
+/* Phones: iPhones zoom in on inputs with smaller letters */
+@media (max-width: 680px) {
+  #draw {
+    margin-bottom: 24px;
+  }
+
+  #draw-message,
+  #draw-name {
+    font-size: 16px;
+  }
+}

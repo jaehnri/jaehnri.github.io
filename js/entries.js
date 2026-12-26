@@ -6,9 +6,15 @@ function createEntry(entry, previousEntry) {
   const article = document.createElement('article');
   article.className = 'entry';
 
-  // Each day shows its date only once, but an entry with a title always has its own header
-  if (entry.title || entry.date !== previousEntry?.date) {
+  // Each day shows its date only once, but an entry with a title always has its own header.
+  // So does the one after a drawing, or it would look like the visitor wrote it.
+  if (getTitle(entry) || entry.date !== previousEntry?.date || previousEntry.drawing) {
     article.append(createHeader(entry));
+  }
+
+  if (entry.drawing) {
+    article.classList.add('drawing');
+    article.append(createPicture('', entry.drawing, 256, 256));
   }
 
   article.append(...createParagraphs(entry.text));
@@ -21,11 +27,19 @@ function createHeader(entry) {
   date.textContent = formatDate(entry.date);
 
   const title = document.createElement('h2');
-  title.textContent = entry.title || '';
+  title.textContent = getTitle(entry);
 
   const header = document.createElement('header');
   header.append(date, title);
   return header;
+}
+
+// Drawings are from visitors, who can sign them
+function getTitle(entry) {
+  if (entry.drawing && !entry.title) {
+    return `from ${entry.name || 'a friend'} :)`;
+  }
+  return entry.title || '';
 }
 
 // 2026-12-21 becomes 21 December 2026

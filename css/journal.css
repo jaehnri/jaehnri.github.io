@@ -19,6 +19,7 @@
 .entry h2 {
   font: inherit;
   margin: 0 0 0 auto;
+  overflow-wrap: anywhere;
   text-align: right;
 }
 
@@ -130,6 +131,10 @@
   max-height: 94dvh;
   max-width: 94vw;
   width: auto;
+}
+
+.drawing p {
+  text-align: center;
 }
 
 .entry + .entry::before {

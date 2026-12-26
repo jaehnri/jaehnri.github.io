@@ -66,7 +66,13 @@
   padding-top: 1.5em;
 }
 
-/* Also separates the first entry from what I'm writing */
+#waiting {
+  max-width: 72ch;
+  width: 100%;
+}
+
+/* Also separates what I'm writing from the drawings above it and the entries below it */
+#waiting .entry:last-child::after,
 #journal .entry:first-child::before {
   content: ". . .";
   display: block;
