@@ -53,6 +53,19 @@
   justify-content: center;
 }
 
+/* Opening a picture in the preview shows a box to write its caption */
+#opened-picture textarea {
+  background: none;
+  border: 0;
+  color: black;
+  display: block;
+  font: inherit;
+  outline: none;
+  padding: 0;
+  resize: none;
+  width: 100%;
+}
+
 /* The current size of a picture isn't a link */
 .small button:nth-child(1),
 .medium button:nth-child(2),
@@ -87,7 +100,8 @@
   }
 
   #editor input,
-  #editor textarea {
+  #editor textarea,
+  #opened-picture textarea {
     font-size: 16px;
   }
 }

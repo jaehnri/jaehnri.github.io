@@ -132,6 +132,7 @@ function loadDraft() {
 function showPreview(isPreview) {
   entryPreview.replaceChildren(...createParagraphs(entryText.value.trim()));
   entryPreview.querySelectorAll('img').forEach((image, index) => {
+    image.closest('a').addEventListener('click', () => showCaptionBox(image, index));
     const picture = image.closest('figure');
     if (picture) { // Groups don't have subtitles and sizes
       addPictureOptions(picture, index);
@@ -170,26 +171,54 @@ function addPictureOptions(picture, index) {
   const subtitle = document.createElement('input');
   subtitle.placeholder = 'a subtitle, if you want';
   subtitle.value = caption.textContent;
-  subtitle.addEventListener('input', () => changePicture(index, subtitle.value, picture.className));
+  subtitle.addEventListener('input', () => changePicture(index, { subtitle: subtitle.value }));
   caption.replaceChildren(subtitle);
 
   const sizes = document.createElement('div');
   sizes.className = 'buttons';
   sizes.append(...['small', 'medium', 'large'].map(size => createButton(size, () => {
     picture.className = size;
-    changePicture(index, subtitle.value, size);
+    changePicture(index, { size });
   })));
   picture.append(sizes);
 }
 
-function changePicture(index, subtitle, size) {
+// Clicking a picture in the preview opens it, and I can write its caption right there
+function showCaptionBox(image, index) {
+  const box = document.createElement('textarea');
+  box.rows = 4;
+  box.placeholder = 'a caption, if you want. people see it when they click the picture';
+  box.value = image.dataset.caption;
+  box.addEventListener('input', () => {
+    image.dataset.caption = box.value;
+    changePicture(index, { caption: box.value });
+  });
+  box.addEventListener('click', event => event.stopPropagation()); // Clicking anywhere else closes it
+  box.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      openedPicture.close();
+    }
+  });
+
+  openedPicture.querySelector('p').replaceChildren(box);
+  box.focus();
+}
+
+// Changes the subtitle, the size or the caption of a picture in the text
+function changePicture(index, changes) {
   const picture = [...entryText.value.matchAll(picturePattern)][index];
-  const [marker, , name] = picture;
+  const [marker, oldSubtitle, name, , , oldSize, oldCaption = ''] = picture;
+  const { subtitle = oldSubtitle, size = oldSize, caption = oldCaption } = changes;
   const start = entryText.value.indexOf('!', picture.index); // The marker can start with spaces
   const end = start + marker.trim().length;
 
+  const newSize = size ? ` ${size}` : '';
+  const newCaption = caption.trim().replace(/[\n}]/g, ' '); // Those would break the marker
+  const newMarker = `![${subtitle.trim()}](${name}${newSize})` + (newCaption && `{${newCaption}}`);
+
   // The cursor goes to the end of it, so that the next picture that I add goes after this one
-  entryText.setRangeText(`![${subtitle.trim()}](${name} ${size})`, start, end, 'end');
+  entryText.setRangeText(newMarker, start, end, 'end');
   editor.dispatchEvent(new Event('input')); // Saves the draft
 }
 
@@ -243,8 +272,8 @@ pictureInput.addEventListener('change', async () => {
 
     insertPictures(names);
     editorAnswer.textContent = names.length > 1
-      ? "they're a group now :) an empty line between two pictures separates them"
-      : 'you can choose its size and write a subtitle in the preview :)';
+      ? "they're a group now :) an empty line separates them. in the preview, click one to write its caption"
+      : 'in the preview, you can choose its size, write a subtitle, and click it to write a caption :)';
   } catch (error) {
     console.error('Error sending the pictures:', error);
     const failed = files[names.length].name;
