@@ -87,7 +87,7 @@ function showSongs(songs) {
     // Not mouseenter, which also happens when a song shows up under a mouse that isn't moving
     button.addEventListener('mousemove', () => markSong(button));
 
-    row.append(button, createSongLink(song.url));
+    row.append(button, createSongLink(song.url, song.is_album ? '◎' : '♪')); // Albums have a vinyl
     return row;
   });
 
@@ -117,8 +117,9 @@ function addSong(song) {
   closeQueueForm();
   queueAnswer.textContent = `adding "${song.song}"...`;
 
+  const path = song.is_album ? 'albums' : 'queue'; // Only songs can be queued. Albums go to my e-mail.
   // A plain body, so that the browser doesn't have to ask the backend for permission first
-  fetch(`${backendURL}/queue`, { method: 'POST', body: JSON.stringify({ id: song.id }) })
+  fetch(`${backendURL}/${path}`, { method: 'POST', body: JSON.stringify({ id: song.id }) })
     .then(response => response.json())
     .then(({ queued }) => {
       myPicks.add(song.url);
