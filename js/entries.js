@@ -24,10 +24,16 @@ function formatDate(date) {
   return new Date(date).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 }
 
-// Blank lines separate the paragraphs. The ones like ![my cat](abc-800x600.jpeg) become pictures.
+// Like ![my cat](abc-800x600.jpeg)
+const picturePattern = / *!\[([^\]]*)\]\(([\w-]+-(\d+)x(\d+)\.\w+)\) */g;
+
+// Blank lines separate the paragraphs. Pictures always get a paragraph of their own, even
+// when there's text right before or after them.
 function createParagraphs(text) {
-  return text.split(/\n{2,}/).map(paragraph => {
-    const picture = paragraph.match(/^!\[(.*)\]\(([\w-]+-(\d+)x(\d+)\.\w+)\)$/);
+  const paragraphs = text.replace(picturePattern, '\n\n$&\n\n').split(/\n\s*\n/);
+
+  return paragraphs.filter(Boolean).map(paragraph => {
+    const [picture] = paragraph.matchAll(picturePattern);
     if (picture) {
       return createPicture(...picture.slice(1));
     }
