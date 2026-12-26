@@ -128,6 +128,7 @@ function loadDraft() {
 
 function showPreview(isPreview) {
   entryPreview.replaceChildren(...createParagraphs(entryText.value.trim()));
+  entryPreview.querySelectorAll('figure').forEach(addPictureOptions);
   entryPreview.hidden = !isPreview;
   entryText.hidden = isPreview;
   previewButton.textContent = isPreview ? 'keep writing' : 'preview';
@@ -151,6 +152,36 @@ function insertPicture(name) {
   entryText.setSelectionRange(untilCursor.length, untilCursor.length);
   editor.dispatchEvent(new Event('input'));
   showPreview(!entryPreview.hidden);
+}
+
+// In the preview, I can write the subtitle of a picture and choose its size right below it
+function addPictureOptions(picture, index) {
+  const caption = picture.querySelector('figcaption');
+
+  const subtitle = document.createElement('input');
+  subtitle.placeholder = 'a subtitle, if you want';
+  subtitle.value = caption.textContent;
+  subtitle.addEventListener('input', () => changePicture(index, subtitle.value, picture.className));
+  caption.replaceChildren(subtitle);
+
+  const sizes = document.createElement('div');
+  sizes.className = 'buttons';
+  sizes.append(...['small', 'medium', 'large'].map(size => createButton(size, () => {
+    picture.className = size;
+    changePicture(index, subtitle.value, size);
+  })));
+  picture.append(sizes);
+}
+
+function changePicture(index, subtitle, size) {
+  const picture = [...entryText.value.matchAll(picturePattern)][index];
+  const [marker, , name] = picture;
+  const start = entryText.value.indexOf('!', picture.index); // The marker can start with spaces
+  const end = start + marker.trim().length;
+
+  // The cursor goes to the end of it, so that the next picture that I add goes after this one
+  entryText.setRangeText(`![${subtitle.trim()}](${name} ${size})`, start, end, 'end');
+  editor.dispatchEvent(new Event('input')); // Saves the draft
 }
 
 editor.addEventListener('input', () => {
@@ -196,6 +227,7 @@ pictureInput.addEventListener('change', async () => {
     const response = await send('POST', '/pictures', await shrinkPicture(pictureInput.files[0]));
     const { name } = await response.json();
     insertPicture(name);
+    editorAnswer.textContent = 'you can choose its size and write a subtitle in the preview :)';
   } catch (error) {
     console.error('Error sending the picture:', error);
     editorAnswer.textContent = "oh no, i couldn't send this picture :( maybe try another one?";

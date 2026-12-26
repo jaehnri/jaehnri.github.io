@@ -42,6 +42,24 @@
   width: 100%;
 }
 
+/* In the preview, the input for a subtitle looks like the subtitle itself */
+#editor figcaption input {
+  color: inherit;
+  text-align: center;
+  width: 100%;
+}
+
+#entry-preview .buttons {
+  justify-content: center;
+}
+
+/* The current size of a picture isn't a link */
+.small button:nth-child(1),
+.medium button:nth-child(2),
+.large button:nth-child(3) {
+  text-decoration: none;
+}
+
 #editor-answer {
   font-style: italic;
   min-height: 3em;
