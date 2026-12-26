@@ -13,8 +13,9 @@ const pictureInput = document.getElementById('picture-input');
 const journal = document.getElementById('journal');
 
 const draftKey = 'draft';
+const tokenKey = 'token';
 
-let token; // Comes from Google and lasts for 1 hour
+let token = localStorage.getItem(tokenKey); // Lasts for 30 days
 let currentEntry; // The one in the editor, as it was before I changed it
 
 // Sends something that only I can do
@@ -26,7 +27,7 @@ async function send(method, path, body) {
   });
 
   if (response.status === 401) {
-    showLogin('google forgot about me. can you log in again? the text is safe :)');
+    startLogin("it's been a while! can you log in again? the text is safe :)");
   }
   if (!response.ok) {
     throw new Error(`the backend returned ${response.status}`);
@@ -36,7 +37,8 @@ async function send(method, path, body) {
 
 // Login
 
-async function startLogin() {
+async function startLogin(message) {
+  login.hidden = false;
   try {
     const response = await fetch(`${journalURL}/login`);
     const { client_id } = await response.json();
@@ -44,34 +46,47 @@ async function startLogin() {
     // https://developers.google.com/identity/gsi/web/reference/js-reference
     google.accounts.id.initialize({ client_id, callback: finishLogin, auto_select: true });
     google.accounts.id.renderButton(document.getElementById('login-button'), {});
-    showLogin('this page is only for me :)');
+    google.accounts.id.prompt(); // Logs in without a click, if I did it before
+    loginMessage.textContent = message;
   } catch (error) {
     console.error('Error starting the login:', error);
     loginMessage.textContent = "oh no, the login isn't working right now :(";
   }
 }
 
-function showLogin(message) {
-  loginMessage.textContent = message;
-  login.hidden = false;
-  google.accounts.id.prompt(); // Logs in without a click, if I did it before
-}
-
+// The token from Google only lasts for 1 hour, so the backend exchanges it for another one
 async function finishLogin({ credential }) {
-  token = credential;
-
-  const response = await fetch(`${journalURL}/author`, { headers: { Authorization: `Bearer ${token}` } });
-  if (!response.ok) {
-    loginMessage.textContent = 'sorry, only joão can write here :)';
+  try {
+    const response = await fetch(`${journalURL}/login`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${credential}` },
+    });
+    if (response.status === 403) {
+      loginMessage.textContent = 'sorry, only joão can write here :)';
+      return;
+    }
+    if (!response.ok) {
+      throw new Error(`the backend returned ${response.status}`);
+    }
+    const answer = await response.json();
+    token = answer.token;
+  } catch (error) {
+    console.error('Error finishing the login:', error);
+    loginMessage.textContent = "oh no, the login isn't working right now :(";
     return;
   }
 
+  localStorage.setItem(tokenKey, token);
   login.hidden = true;
   if (editor.hidden) {
-    editor.hidden = false;
-    openEntry(loadDraft() || newEntry());
-    showEntries();
+    showEditor();
   }
+}
+
+function showEditor() {
+  editor.hidden = false;
+  openEntry(loadDraft() || newEntry());
+  showEntries();
 }
 
 // Editor
@@ -249,4 +264,10 @@ async function deleteEntry(entry) {
   }
 }
 
-startLogin();
+if (token) {
+  showEditor();
+  // Asks me to log in again if the token is too old
+  send('GET', '/author').catch(error => console.error('Error checking the login:', error));
+} else {
+  startLogin('this page is only for me :)');
+}
