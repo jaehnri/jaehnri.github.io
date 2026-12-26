@@ -40,6 +40,10 @@
   object-fit: contain;
 }
 
+.entry a {
+  cursor: zoom-in;
+}
+
 /* The longest side of a picture can have a third, half or all of the 72 columns */
 .small img {
   max-height: 24ch;
@@ -70,6 +74,38 @@
 
 .entry figcaption:empty {
   display: none;
+}
+
+/* A picture that was clicked, over the page */
+#opened-picture {
+  background: none;
+  border: 0;
+  cursor: zoom-out;
+  max-height: none;
+  max-width: none;
+  outline: 0;
+  padding: 0;
+}
+
+#opened-picture::backdrop {
+  background: white;
+}
+
+#opened-picture,
+#opened-picture::backdrop {
+  animation: fade-in 0.2s;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+#opened-picture img {
+  display: block;
+  height: auto;
+  max-height: 94dvh;
+  max-width: 94vw;
+  width: auto;
 }
 
 .entry + .entry::before {
