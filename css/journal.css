@@ -105,11 +105,15 @@
 #opened-picture {
   background: none;
   border: 0;
+  box-sizing: border-box;
   cursor: zoom-out;
-  max-height: none;
+  font-family: monospace;
+  max-height: 98dvh;
   max-width: none;
+  min-width: min(30ch, 94vw); /* So that captions fit below thin pictures */
   outline: 0;
   padding: 0;
+  width: min-content; /* Otherwise, a long caption would make it wider than the picture */
 }
 
 #opened-picture::backdrop {
@@ -128,9 +132,32 @@
 #opened-picture img {
   display: block;
   height: auto;
+  margin: 0 auto;
   max-height: 94dvh;
   max-width: 94vw;
   width: auto;
+}
+
+#opened-picture p {
+  line-height: 1.5;
+  margin: 8px 4px 4px;
+  overflow-wrap: anywhere;
+}
+
+#opened-picture p:empty {
+  display: none;
+}
+
+/* With a caption, it has a frame like the pictures in Wikipedia */
+#opened-picture:has(p:not(:empty)) {
+  background: #f8f9fa;
+  border: 1px solid #c8ccd1;
+  padding: 4px;
+}
+
+#opened-picture:has(p:not(:empty)) img {
+  border: 1px solid #c8ccd1;
+  max-height: calc(94dvh - 8em); /* Leaves room for 5 lines. Longer captions scroll. */
 }
 
 .drawing p {
