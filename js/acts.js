@@ -1,6 +1,11 @@
-// Between the artists, the queue line does these acts to get people's attention, in this order.
+// The line that invites people to do something does these acts to get their attention, in this
+// order. It's about my queue in the home page, and about drawings in the journal.
 const acts = [flipLine, walkCat, beatLine, runLights, walkCapital];
 const rainbow = ['#e00000', '#e87000', '#c79a00', '#009a2b', '#0066ff', '#5b2ee0', '#c000c0'];
+const pause = 1300; // Milliseconds. There are two pauses between the acts.
+
+const line = document.querySelector('.stage button');
+const art = document.querySelector('.stage .art');
 
 // Each letter has its own element, so that the acts can change them one by one
 function splitLetters(text) {
@@ -12,25 +17,26 @@ function splitLetters(text) {
   });
 }
 
-for (const words of queueLine.querySelectorAll('.if-listening, .if-not-listening')) {
-  words.replaceChildren(...splitLetters(words.textContent));
-}
-
 // Only the ones that are showing
 function getLetters() {
-  return [...queueLine.querySelectorAll(':not([hidden]) > .letter')];
+  return [...line.querySelectorAll(':not([hidden]) > .letter')];
 }
 
-async function startShow() {
+// changeWords is for the home page, where the line also shows a new artist now and then
+async function startShow(changeWords = () => {}) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return;
+  }
+
   let nextAct = 0;
 
   while (true) {
-    await wait(artistTime);
-    showNextArtist();
+    await wait(pause);
+    changeWords();
 
-    await wait(artistTime);
+    await wait(pause);
     if (!isBusy()) {
-      await acts[nextAct]();
+      await acts[nextAct](changeWords);
       nextAct = (nextAct + 1) % acts.length;
     }
   }
@@ -42,11 +48,11 @@ function wait(time) {
 
 // The line keeps still while it's hidden, or while someone is about to click it
 function isBusy() {
-  return queueLine.hidden || queueLine.matches(':hover, :focus-visible');
+  return line.hidden || line.matches(':hover, :focus-visible');
 }
 
 // A capital letter walks through the line and leaves a rainbow behind
-async function walkCapital() {
+async function walkCapital(changeWords) {
   const lineLength = getLetters().length;
   for (let position = 0; position < lineLength && !isBusy(); position++) {
     capitalize(position, 1, rainbow);
@@ -54,7 +60,7 @@ async function walkCapital() {
   }
 
   capitalize(0, 0);
-  showNextArtist();
+  changeWords();
 }
 
 // Turns some letters of the line into capitals, and all the others back to normal.
@@ -62,7 +68,7 @@ async function walkCapital() {
 function capitalize(start, count, colors) {
   const letters = getLetters();
   // Also goes through the hidden ones, in case the words change in the middle of an act
-  queueLine.querySelectorAll('.letter').forEach(letter => {
+  line.querySelectorAll('.letter').forEach(letter => {
     const i = letters.indexOf(letter);
     const isCapital = i >= Math.max(0, start) && i < start + count;
     if (!isCapital && letter.style.color) {
@@ -70,7 +76,7 @@ function capitalize(start, count, colors) {
     }
 
     letter.style.color = isCapital && colors ? colors[i % colors.length] : '';
-    letter.style.textTransform = isCapital && !queueWord.contains(letter) ? 'uppercase' : '';
+    letter.style.textTransform = isCapital && !letter.closest('#queue-word') ? 'uppercase' : '';
   });
 }
 
@@ -78,19 +84,19 @@ function capitalize(start, count, colors) {
 function getBigSize() {
   const letters = getLetters();
   const lineWidth = letters[0].getBoundingClientRect().width * letters.length;
-  return Math.min(1.6, queueLine.parentElement.offsetWidth / lineWidth);
+  return Math.min(1.6, line.parentElement.offsetWidth / lineWidth);
 }
 
-// The line flips over and grows, with another artist and all the colors, and lands in black again
-async function flipLine() {
-  showNextArtist();
+// The line flips over and grows, with new words and all the colors, and lands in black again
+async function flipLine(changeWords) {
+  changeWords();
   const size = getBigSize();
 
   const timing = { duration: 1800, easing: 'ease-in-out' };
-  queueLine.animate({ color: ['black', ...rainbow, 'black'] }, timing);
+  line.animate({ color: ['black', ...rainbow, 'black'] }, timing);
 
   const view = 'perspective(400px)'; // Makes the letters look closer while they turn
-  const flip = queueLine.animate([
+  const flip = line.animate([
     { transform: `${view} rotateX(0) scale(1)`, offset: 0 },
     { transform: `${view} rotateX(360deg) scale(${size})`, offset: 0.45 },
     { transform: `${view} rotateX(360deg) scale(${size})`, offset: 0.75 },
@@ -100,9 +106,9 @@ async function flipLine() {
 }
 
 // The line beats twice like a heart, with a small beat and a big one, while a rainbow runs
-// through the letters. It also brings another artist and lands in black again.
-async function beatLine() {
-  showNextArtist();
+// through the letters. It also changes the words and lands in black again.
+async function beatLine(changeWords) {
+  changeWords();
   const bigSize = getBigSize();
   const smallSize = 1 + (bigSize - 1) / 2;
   const duration = 1200;
@@ -117,12 +123,12 @@ async function beatLine() {
     offset: [0, 0.15, 0.3, 0.5, 1],
     easing: 'ease-in-out',
   };
-  await queueLine.animate(beat, { duration, iterations: 2 }).finished;
+  await line.animate(beat, { duration, iterations: 2 }).finished;
 }
 
 // Chuvi walks on top of the line, and the letters under him turn into capitals and into
 // a rainbow. He comes in from the left, sits for a while in the middle and leaves on the right.
-async function walkCat() {
+async function walkCat(changeWords) {
   const lineLength = getLetters().length;
   const catLength = 7;
   const middle = Math.floor((lineLength - catLength) / 2);
@@ -144,7 +150,7 @@ async function walkCat() {
 
   drawArt('');
   capitalize(0, 0);
-  showNextArtist();
+  changeWords();
 }
 
 function drawCat(cat, position, lineLength) {
@@ -152,18 +158,17 @@ function drawCat(cat, position, lineLength) {
   drawArt(visiblePart.padStart(position + cat.length).padEnd(lineLength).slice(0, lineLength));
 }
 
-// Draws up to four rows of ASCII art. The line sits on the two in the middle.
+// Draws ASCII art over the line, starting in the empty row above it
 function drawArt(text) {
-  const queueArt = document.getElementById('queue-art');
-  queueArt.style.lineHeight = `${queueLine.offsetHeight / 4}px`;
-  queueArt.textContent = text;
+  art.style.lineHeight = `${line.offsetHeight / art.dataset.rows}px`;
+  art.textContent = text;
 }
 
 // Light bulbs run around the line, like in the sign of an old cinema
-async function runLights() {
+async function runLights(changeWords) {
   for (let step = 0; step < 32 && !isBusy(); step++) {
     if (step % 8 === 0) {
-      showNextArtist();
+      changeWords();
     }
 
     drawLights(step);
@@ -174,6 +179,7 @@ async function runLights() {
 }
 
 function drawLights(step) {
+  const rows = Number(art.dataset.rows);
   const bulbsAcross = Math.max(19, Math.ceil(getLetters().length / 2) + 2); // Long names need a wider sign
   const columns = [...Array(bulbsAcross).keys()];
   const space = ' '.repeat(2 * bulbsAcross - 3);
@@ -184,8 +190,7 @@ function drawLights(step) {
 
   drawArt([
     columns.map(i => drawBulb(i)).join(' '),
-    drawBulb(-1) + space + drawBulb(bulbsAcross),
-    drawBulb(-2) + space + drawBulb(bulbsAcross + 1),
-    columns.map(i => drawBulb(-3 - i)).join(' '),
+    ...[...Array(rows - 2).keys()].map(i => drawBulb(-1 - i) + space + drawBulb(bulbsAcross + i)),
+    columns.map(i => drawBulb(1 - rows - i)).join(' '),
   ].join('\n'));
 }

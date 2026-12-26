@@ -1,11 +1,12 @@
 // Suggests the artists I listen to the most: "put Men I Trust in my queue".
-const artistTime = 1300; // Milliseconds for each artist, including the animation
-const wantsLessMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
 const queueWord = document.getElementById('queue-word');
 let artists = [];
 let artistsLeft = []; // The ones who haven't shown up in this round
 let currentArtist; // The line starts with "something"
+
+for (const words of queueLine.querySelectorAll('.if-listening, .if-not-listening')) {
+  words.replaceChildren(...splitLetters(words.textContent));
+}
 
 // Everyone shows up once, in a random order. Then they start over, in another one.
 function pickArtist() {
@@ -49,8 +50,8 @@ fetch(`${backendURL}/top-artists`)
   .then(response => response.json())
   .then(names => {
     artists = names;
-    if (artists.length > 1 && !wantsLessMotion.matches) {
-      startShow(); // In acts.js
+    if (artists.length > 1) {
+      startShow(showNextArtist); // In acts.js
     }
   })
   .catch(error => {
