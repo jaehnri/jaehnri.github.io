@@ -79,6 +79,16 @@ async function finishLogin({ credential }) {
 
   localStorage.setItem(tokenKey, token);
   login.hidden = true;
+  showPage();
+}
+
+function showPage() {
+  // The button in my e-mails opens this page with the ID of a drawing after the #
+  if (location.hash) {
+    approveFromEmail(location.hash.slice(1));
+    return;
+  }
+
   if (editor.hidden) {
     showEditor();
   }
@@ -341,9 +351,24 @@ async function finishDrawing(method, path) {
   showEntries();
 }
 
+// Puts a drawing in the journal and goes there, to show me how it looks
+async function approveFromEmail(id) {
+  waiting.textContent = 'putting it in the journal...';
+  try {
+    const response = await send('GET', '/drawings');
+    const drawings = await response.json();
+    if (drawings.some(drawing => drawing.id === id)) { // Otherwise, I already did it
+      await send('POST', `/drawings/${id}/approve`, JSON.stringify({ date: getDate(new Date()) }));
+    }
+    location.replace('/journal/');
+  } catch (error) {
+    console.error('Error approving from an e-mail:', error);
+    waiting.textContent = login.hidden ? "oh no, it didn't work :( maybe reload the page?" : '';
+  }
+}
+
 if (token) {
-  showEditor();
-  showDrawings(); // Also asks me to log in again if the token is too old
+  showPage(); // Also asks me to log in again if the token is too old
 } else {
   startLogin('this page is only for me :)');
 }

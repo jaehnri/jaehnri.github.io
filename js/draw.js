@@ -64,7 +64,10 @@ function drawCurve(end) {
 }
 
 function startOver() {
-  pen.clearRect(0, 0, drawPaper.width, drawPaper.height);
+  // A transparent paper would hide the black lines in e-mails with a dark background
+  pen.fillStyle = 'white';
+  pen.fillRect(0, 0, drawPaper.width, drawPaper.height);
+  pen.fillStyle = 'black';
   isBlank = true;
   drawAnswer.textContent = '';
 }
