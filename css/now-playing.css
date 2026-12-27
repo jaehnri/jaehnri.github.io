@@ -16,6 +16,79 @@
   margin-bottom: 5px;
   margin-top: 5px;
   display: inline-block;
+  position: relative;
+}
+
+/* ♪ Now listening: ♪ */
+#explanation {
+  margin: 0 auto;
+  position: relative;
+  width: fit-content;
+}
+
+.playing #explanation::before,
+.playing #explanation::after {
+  content: "♪";
+  font-style: normal;
+  position: absolute;
+}
+
+.playing #explanation::before {
+  right: calc(100% + 0.8ch);
+}
+
+.playing #explanation::after {
+  left: calc(100% + 0.8ch);
+}
+
+/* Without a song, Chuvi sleeps on the end of the bar */
+.stopped #progress-bar::before,
+.stopped #progress-bar::after {
+  bottom: 100%;
+  position: absolute;
+}
+
+.stopped #progress-bar::before {
+  content: "(=-.-=)";
+  right: 4ch;
+}
+
+.stopped #progress-bar::after {
+  bottom: calc(100% + 4px);
+  content: "zzz";
+  left: calc(100% - 3.5ch);
+  overflow: hidden;
+}
+
+.chuvi-is-walking .stopped #progress-bar::before,
+.chuvi-is-walking .stopped #progress-bar::after {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .playing #explanation::before,
+  .playing #explanation::after {
+    animation: dance 0.8s ease-in-out infinite alternate;
+  }
+
+  .playing #explanation::after {
+    animation-delay: -0.8s; /* One goes up while the other goes down */
+  }
+
+  .stopped #progress-bar::after {
+    animation: snore 2.7s steps(3, jump-none) infinite;
+  }
+}
+
+@keyframes dance {
+  from { rotate: -12deg; translate: 0 2px; }
+  to { rotate: 12deg; translate: 0 -3px; }
+}
+
+/* z, zz, zzz */
+@keyframes snore {
+  from { width: 1ch; }
+  to { width: 3ch; }
 }
 
 #song-info {
