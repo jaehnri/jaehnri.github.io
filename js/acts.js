@@ -203,3 +203,28 @@ function drawLights(step) {
     columns.map(i => drawBulb(1 - rows - i)).join(' '),
   ].join('\n'));
 }
+
+// Writes more after the wish of the home page, letter by letter, and then deletes it
+async function beg() {
+  const wish = document.getElementById('queue-wish');
+  const words = wish.textContent;
+  const plea = ' plsplspslpsl please pleeease. a song or album you like please!!';
+
+  for (let length = 1; length <= plea.length && !isBusy(); length++) {
+    wish.textContent = words + plea.slice(0, length);
+    await wait(60);
+  }
+
+  await wait(1000);
+
+  for (let length = plea.length; length > 0 && !isBusy(); length--) {
+    wish.textContent = words + plea.slice(0, length);
+    await wait(25);
+  }
+
+  wish.textContent = words;
+}
+
+if (document.getElementById('queue-wish')) {
+  acts.splice(1, 0, beg); // The journal has no wish
+}

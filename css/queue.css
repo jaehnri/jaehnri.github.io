@@ -46,6 +46,7 @@
 
 #queue-wish {
   display: block;
+  height: 1lh; /* On phones, what acts.js writes here takes more lines, but nothing moves */
   margin-top: 3px;
   white-space: normal;
 }
