@@ -12,18 +12,9 @@ const myPicks = new Set(); // Links of the songs that this visitor picked
 let searchTimeout; // To prevent a search for every letter
 
 function updateQueueLine() {
-  const isListening = Boolean(currentTrackData && currentTrackData.is_playing);
-  queueLine.hidden = !currentTrackData || !queueForm.hidden;
+  queueLine.hidden = !queueForm.hidden;
 
-  // Without a queue, the page asks for a recommendation instead
-  for (const words of document.querySelectorAll('.if-listening')) {
-    words.hidden = !isListening;
-  }
-  for (const words of document.querySelectorAll('.if-not-listening')) {
-    words.hidden = isListening;
-  }
-
-  if (isListening && currentTrackData.picked_by_visitor && myPicks.has(currentTrackData.url)) {
+  if (currentTrackData?.is_playing && currentTrackData.picked_by_visitor && myPicks.has(currentTrackData.url)) {
     document.getElementById('explanation').textContent = 'Now listening, picked by you!!';
     queueAnswer.textContent = '';
   }

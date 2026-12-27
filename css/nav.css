@@ -72,14 +72,15 @@
   top: 0;
 }
 
-/* The pen draws the circle, and then NEW! pops up */
+/* The pen draws the circle, and then NEW! pops up. It starts after the first act of acts.js, so
+   that people see my line on the home page first. */
 @media (prefers-reduced-motion: no-preference) {
   .draw-circle #journal-circle svg {
-    animation: draw 0.9s 0.8s ease-in-out backwards;
+    animation: draw 0.9s 2.3s ease-in-out backwards;
   }
 
   .draw-circle #journal-circle span {
-    animation: pop 0.4s 1.7s backwards;
+    animation: pop 0.4s 3.2s backwards;
   }
 }
 

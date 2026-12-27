@@ -20,7 +20,9 @@
 
 /* Leaves an empty row above and below, for the ASCII art */
 #queue #queue-line {
+  font-size: min(1em, 3.9vw); /* Smaller phones have no room for the longest words otherwise */
   padding: 18px 0;
+  white-space: nowrap;
 }
 
 #queue button:hover {
@@ -45,6 +47,7 @@
 #queue-wish {
   display: block;
   margin-top: 3px;
+  white-space: normal;
 }
 
 #queue-answer {
