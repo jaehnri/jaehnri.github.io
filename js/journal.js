@@ -3,7 +3,7 @@
 const journal = document.getElementById('journal');
 
 function showEntries(text) {
-  const entries = JSON.parse(text);
+  const entries = bundleDrawings(JSON.parse(text));
   if (entries.length === 0) {
     journal.textContent = 'nothing here yet, but come back soon :)';
   } else {

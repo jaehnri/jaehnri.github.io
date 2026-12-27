@@ -1,6 +1,18 @@
 // Turns the entries of the journal into HTML.
 const journalURL = 'https://website-backend-925461270715.us-central1.run.app/journal';
 
+// Drawings from the same day become a single entry, so that they don't take the whole page. The
+// ones with a title of their own stay alone.
+function bundleDrawings(entries) {
+  return entries.flatMap(entry => {
+    const drawings = entries.filter(other => other.drawing && !other.title && other.date === entry.date);
+    if (drawings.length < 2 || !drawings.includes(entry)) {
+      return entry;
+    }
+    return entry === drawings[0] ? { date: entry.date, text: '', drawings } : [];
+  });
+}
+
 // The previous entry is the one right above it, if there's any
 function createEntry(entry, previousEntry) {
   const article = document.createElement('article');
@@ -15,6 +27,8 @@ function createEntry(entry, previousEntry) {
   if (entry.drawing) {
     article.classList.add('drawing');
     article.append(createPicture('', entry.drawing, 256, 256));
+  } else if (entry.drawings) {
+    article.append(createRows(entry.drawings.map(createSmallDrawing)));
   }
 
   article.append(...createParagraphs(entry.text));
@@ -85,23 +99,36 @@ function createPicture(subtitle, name, width, height, size = 'medium', caption) 
   return picture;
 }
 
-// Small pictures side by side. They're split evenly in rows, so that none of them is alone.
 function createGroup(pictures) {
+  return createRows(pictures.map(([, subtitle, name, width, height, , caption]) => {
+    const image = createImage(subtitle, name, width, height, caption);
+    image.style.setProperty('--ratio', width / height);
+    return image;
+  }));
+}
+
+// Small pictures side by side. They're split evenly in rows, so that none of them is alone.
+function createRows(pictures) {
   const group = document.createElement('div');
   group.className = 'group';
 
   const maxInRow = matchMedia('(max-width: 680px)').matches ? 3 : 5;
   for (let rows = Math.ceil(pictures.length / maxInRow); rows > 0; rows--) {
-    const inThisRow = pictures.splice(0, Math.ceil(pictures.length / rows));
     const row = document.createElement('div');
-    row.append(...inThisRow.map(([, subtitle, name, width, height, , caption]) => {
-      const image = createImage(subtitle, name, width, height, caption);
-      image.style.setProperty('--ratio', width / height);
-      return image;
-    }));
+    row.append(...pictures.splice(0, Math.ceil(pictures.length / rows)));
     group.append(row);
   }
   return group;
+}
+
+// A drawing with the name of who drew it. Their message shows up when someone clicks it.
+function createSmallDrawing({ drawing, name = 'a friend', text }) {
+  const signature = document.createElement('figcaption');
+  signature.textContent = name;
+
+  const figure = document.createElement('figure');
+  figure.append(createImage('', drawing, 512, 512, text && `${name}: ${text}`), signature);
+  return figure;
 }
 
 // An image that opens over the page when it's clicked
