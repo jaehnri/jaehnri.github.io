@@ -109,13 +109,13 @@ function updateProgressBar() {
 
 // Every song comes with a little note that opens it, because Spotify asks for a link:
 // https://developer.spotify.com/policy
-function createSongLink(url) {
+function createSongLink(url, icon = '♪') {
   const link = document.createElement('a');
   link.className = 'song-link';
   link.hidden = !url;
   link.href = url;
   link.target = '_blank';
-  link.textContent = '♪';
+  link.textContent = icon;
   link.title = 'listen on spotify';
   return link;
 }
