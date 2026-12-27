@@ -30,7 +30,7 @@ function pickIdea() {
 }
 
 function showNextWords() {
-  if (isBusy()) {
+  if (isBusy() || line !== queueLine) { // Only in its turn, if there are other lines
     return;
   }
 

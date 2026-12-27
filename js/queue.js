@@ -28,7 +28,7 @@ function openQueueForm() {
 
   // Small screens have no room for the results otherwise, even more with a keyboard on the screen
   queueSearch.focus({ preventScroll: true });
-  document.getElementById('now-playing').scrollIntoView();
+  queueForm.scrollIntoView();
 }
 
 function closeQueueForm() {
@@ -116,7 +116,9 @@ function addSong(song) {
       myPicks.add(song.url);
       // Every song goes to my playlist, so nothing gets lost if it can't be queued
       queueAnswer.textContent = `"${song.song}" is ${queued ? 'queued' : 'saved for later'}. you made my day :)))`;
-      queueWish.textContent = 'one more? :)';
+      if (queueWish) { // Only the home page has it
+        queueWish.textContent = 'one more? :)';
+      }
     })
     .catch(error => {
       console.error('Error adding the song:', error);
