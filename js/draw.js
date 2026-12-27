@@ -4,18 +4,18 @@ const drawForm = document.getElementById('draw-form');
 const drawPaper = document.getElementById('draw-paper');
 const drawAnswer = document.getElementById('draw-answer');
 
-// The paper has 2 pixels for each one on the screen, so that the lines look sharp on phones
-const paperScale = 2;
 const pen = drawPaper.getContext('2d');
 pen.lineCap = 'round';
-pen.lineWidth = 3 * paperScale;
+pen.lineWidth = 6;
 
 let isBlank = true;
 let lineEnd = null; // Where the line ends, or null if nobody is drawing
 let lastPosition; // Where the pointer was
 
+// The paper always has 512x512 pixels, no matter how big it looks on the screen
 function getPosition(event) {
-  return { x: event.offsetX * paperScale, y: event.offsetY * paperScale };
+  const scale = drawPaper.width / drawPaper.clientWidth;
+  return { x: event.offsetX * scale, y: event.offsetY * scale };
 }
 
 function startLine(event) {
