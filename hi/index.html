@@ -1,0 +1,112 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="https://github.com/jaehnri.png">
+  <title>Say hi</title>
+  <script>
+    // I write in the journal here, if I'm logged in
+    if (localStorage.getItem('token')) {
+      location.replace('/write/');
+    }
+  </script>
+  <script src="/js/language.js"></script>
+  <script>document.title = translate('Say hi', 'Dá um oi');</script>
+  <link rel="stylesheet" type="text/css" href="/css/acts.css">
+  <link rel="stylesheet" type="text/css" href="/css/language.css">
+  <link rel="stylesheet" type="text/css" href="/css/nav.css">
+  <link rel="stylesheet" type="text/css" href="/css/draw.css">
+  <link rel="stylesheet" type="text/css" href="/css/journal.css">
+  <link rel="stylesheet" type="text/css" href="/css/now-playing.css">
+  <link rel="stylesheet" type="text/css" href="/css/queue.css">
+  <link rel="stylesheet" type="text/css" href="/css/page-contents.css">
+  <link rel="stylesheet" type="text/css" href="/css/style.css">
+  <script src="/js/circle.js"></script>
+</head>
+<body>
+  <div id="nav">
+    <a href="/"> <span lang="en">home</span><span lang="pt">início</span> </a>
+    <a href="/me/"> <span lang="en">about</span><span lang="pt">sobre</span> </a>
+    <a href="/journal/"> <span lang="en">journal</span><span lang="pt">diário</span>
+      <span id="journal-circle">
+        <svg viewBox="0 0 100 42"><path pathLength="1" d="M 63 5 C 38 0, 5 5, 4 19 C 3 34, 30 38, 54 37 C 80 36, 97 30, 96 19 C 95 7, 70 2, 40 6"/></svg>
+        <span lang="en">NEW!</span><span lang="pt">NOVO!</span>
+      </span>
+    </a>
+    <a href="/hi/"> <span lang="en">say hi</span><span lang="pt">dá um oi</span> </a>
+  </div>
+
+  <div id="page-contents">
+    <div id="queue">
+      <div id="queue-answer" role="status"></div>
+      <div class="stage">
+        <button id="queue-line" type="button">
+          <span id="queue-before"><span lang="en">recommend me </span><span lang="pt">me indica </span></span>
+          <span id="queue-word"><span lang="en">a song or album you love</span><span lang="pt">um som ou álbum que você ama</span></span><span id="queue-after">!!</span>
+        </button>
+        <div class="art" data-rows="3" aria-hidden="true"></div>
+      </div>
+      <form id="queue-form" hidden>
+        <label>
+          <span lang="en">recommend me</span><span lang="pt">me indica</span>
+          <input id="queue-search" type="text" maxlength="250" autocomplete="off">
+        </label>
+        <div id="queue-results"></div>
+        <button id="queue-close" type="button"><span lang="en">never mind</span><span lang="pt">deixa pra lá</span></button>
+      </form>
+    </div>
+
+    <div id="draw">
+      <div class="stage">
+        <button id="draw-line" type="button"><span lang="en">draw something for me!!</span><span lang="pt">faz um desenho pra mim!!</span></button>
+        <div class="art" data-rows="3" aria-hidden="true"></div>
+      </div>
+      <form id="draw-form" hidden>
+        <canvas id="draw-paper" width="512" height="512"></canvas>
+        <textarea id="draw-message" rows="2" maxlength="500"></textarea>
+        <input id="draw-name" maxlength="50">
+        <div class="buttons">
+          <button type="submit"><span lang="en">send it</span><span lang="pt">mandar</span></button>
+          <button id="draw-again" type="button"><span lang="en">start over</span><span lang="pt">recomeçar</span></button>
+          <button id="draw-close" type="button"><span lang="en">never mind</span><span lang="pt">deixa pra lá</span></button>
+        </div>
+      </form>
+      <div id="draw-answer" role="status"></div>
+    </div>
+
+    <div id="ask">
+      <div class="stage">
+        <button id="ask-line" type="button"><span lang="en">say or ask something!!</span><span lang="pt">fala ou pergunta alguma coisa!!</span></button>
+        <div class="art" data-rows="3" aria-hidden="true"></div>
+      </div>
+      <form id="ask-form" hidden>
+        <textarea id="ask-text" rows="6" maxlength="2000"></textarea>
+        <input id="ask-name" maxlength="50">
+        <div id="ask-readers"></div>
+        <div class="buttons">
+          <button type="submit"><span lang="en">send it</span><span lang="pt">mandar</span></button>
+          <button id="ask-secret" type="button"></button>
+          <button id="ask-close" type="button"><span lang="en">never mind</span><span lang="pt">deixa pra lá</span></button>
+        </div>
+      </form>
+      <div id="ask-answer" role="status"></div>
+    </div>
+
+    <div id="now-playing">
+      <div id="explanation"></div>
+      <div id="progress-bar"></div>
+      <div id="song-info"></div>
+    </div>
+  </div>
+  <a id="me" href="/write/"><span lang="en">are you joão?</span><span lang="pt">você é o joão?</span></a>
+  <a id="spotify" href="https://open.spotify.com"><img src="/images/spotify.png" alt="Spotify" width="21" height="21"></a>
+  <button id="language" type="button" onclick="changeLanguage()"><span lang="en">português</span><span lang="pt">english</span></button>
+  <script src="/js/script.js"></script>
+  <script src="/js/entries.js"></script>
+  <script src="/js/queue.js"></script>
+  <script src="/js/acts.js"></script>
+  <script src="/js/artists.js"></script>
+  <script src="/js/draw.js"></script>
+  <script src="/js/ask.js"></script>
+</body>
+</html>

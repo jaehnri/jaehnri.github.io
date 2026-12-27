@@ -1,0 +1,16 @@
+/* The pages have both languages, and language.js picks the one that shows up */
+html[lang="en"] [lang="pt"],
+html[lang="pt"] [lang="en"] {
+  display: none;
+}
+
+/* Phones: Portuguese has longer words */
+@media (max-width: 680px) {
+  html[lang="pt"] #nav {
+    gap: min(30px, 6.5vw);
+  }
+
+  html[lang="pt"] #queue #queue-line {
+    font-size: min(1em, 3.8vw);
+  }
+}

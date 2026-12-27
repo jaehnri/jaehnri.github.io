@@ -65,11 +65,15 @@
   stroke-width: 1.6;
 }
 
+/* On top of the line of the circle, so that it isn't on top of the next item of the menu */
 #journal-circle span {
-  left: 98%;
+  background: white;
+  left: 60%;
+  line-height: 1;
+  padding: 0 0.3ch;
   position: absolute;
   rotate: -8deg;
-  top: 0;
+  top: -0.35em;
 }
 
 /* The pen draws the circle, and then NEW! pops up. It starts after the first act of acts.js, so

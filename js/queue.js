@@ -15,7 +15,7 @@ function updateQueueLine() {
   queueLine.hidden = !queueForm.hidden;
 
   if (currentTrackData?.is_playing && currentTrackData.picked_by_visitor && myPicks.has(currentTrackData.url)) {
-    document.getElementById('explanation').textContent = 'Now listening, picked by you!!';
+    document.getElementById('explanation').textContent = translate('Now listening, picked by you!!', 'Ouvindo agora, dica sua!!');
     queueAnswer.textContent = '';
   }
 }
@@ -28,7 +28,7 @@ function openQueueForm() {
 
   // Small screens have no room for the results otherwise, even more with a keyboard on the screen
   queueSearch.focus({ preventScroll: true });
-  document.getElementById('now-playing').scrollIntoView();
+  queueForm.scrollIntoView();
 }
 
 function closeQueueForm() {
@@ -55,13 +55,13 @@ function searchSongs() {
     })
     .catch(error => {
       console.error('Error searching for songs:', error);
-      queueResults.textContent = "oh no, the search isn't working right now :(";
+      queueResults.textContent = translate("oh no, the search isn't working right now :(", 'ah não, a busca não tá funcionando agora :(');
     });
 }
 
 function showSongs(songs) {
   if (songs.length === 0) {
-    queueResults.textContent = 'no songs found :( try another one?';
+    queueResults.textContent = translate('no songs found :( try another one?', 'não achei nada :( tenta outra?');
     return;
   }
 
@@ -106,7 +106,7 @@ function moveMark(step) {
 
 function addSong(song) {
   closeQueueForm();
-  queueAnswer.textContent = `adding "${song.song}"...`;
+  queueAnswer.textContent = translate(`adding "${song.song}"...`, `mandando "${song.song}"...`);
 
   const path = song.is_album ? 'albums' : 'queue'; // Only songs can be queued. Albums go to my e-mail.
   // A plain body, so that the browser doesn't have to ask the backend for permission first
@@ -115,15 +115,24 @@ function addSong(song) {
     .then(({ queued }) => {
       myPicks.add(song.url);
       // Every song goes to my playlist, so nothing gets lost if it can't be queued
-      queueAnswer.textContent = `"${song.song}" is ${queued ? 'queued' : 'saved for later'}. you made my day :)))`;
-      queueWish.textContent = 'one more? :)';
+      queueAnswer.textContent = translate(
+        `"${song.song}" is ${queued ? 'queued' : 'saved for later'}. you made my day :)))`,
+        `"${song.song}" tá na minha ${queued ? 'fila' : 'lista'}. você alegrou meu dia :)))`,
+      );
+      if (queueWish) { // Only the home page has it
+        queueWish.textContent = translate('one more? :)', 'mais uma? :)');
+      }
     })
     .catch(error => {
       console.error('Error adding the song:', error);
-      queueAnswer.textContent = `oh no, i couldn't add "${song.song}" :( maybe try again later?`;
+      queueAnswer.textContent = translate(
+        `oh no, i couldn't add "${song.song}" :( maybe try again later?`,
+        `ah não, não consegui adicionar "${song.song}" :( tenta de novo mais tarde?`,
+      );
     });
 }
 
+queueSearch.placeholder = translate('a song or an album', 'uma música ou um álbum');
 queueLine.addEventListener('click', openQueueForm);
 document.getElementById('queue-close').addEventListener('click', closeQueueForm);
 

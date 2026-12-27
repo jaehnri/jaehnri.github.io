@@ -21,13 +21,44 @@ body > #page-contents > #content {
   right: 12px;
 }
 
+/* The door to the page where I write, and the button that changes the language */
+#me,
+#language {
+  background: white;
+  border: 0;
+  bottom: 12px;
+  color: #555;
+  cursor: pointer;
+  font: inherit;
+  font-family: monospace;
+  line-height: 21px; /* As tall as the logo */
+  padding: 0;
+  position: fixed;
+  text-decoration: underline;
+}
+
+#me {
+  left: 12px;
+}
+
+#language {
+  right: 45px;
+}
+
 /* Phones: fill the screen */
 @media (max-width: 680px) {
-  /* At the end of the page, so that it doesn't cover the text */
-  #spotify {
+  /* At the end of the page, so that they don't cover the text */
+  #spotify,
+  #me,
+  #language {
     bottom: 4px;
     position: absolute;
-    right: 4px;
+  }
+
+  /* Bigger targets for fingers */
+  #me,
+  #language {
+    padding-top: 8px;
   }
 
   body {
@@ -38,7 +69,7 @@ body > #page-contents > #content {
     margin: 0;
     min-height: 100vh;
     min-height: 100svh; /* What's left when the browser's bars are showing */
-    padding: 8px 12px 12px;
+    padding: 8px 12px 45px; /* Leaves a row for the logo and what's next to it */
     position: relative;
   }
 

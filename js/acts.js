@@ -217,8 +217,11 @@ function drawLights(step) {
 // Writes more after the wish of the home page, letter by letter, and then deletes it
 async function beg() {
   const wish = document.getElementById('queue-wish');
-  const words = wish.textContent;
-  const plea = ' plsplspslpsl please pleeease. a song or album you like please!!';
+  const words = wish.innerText;
+  const plea = translate(
+    ' plsplspslpsl please pleeease. a song or album you like please!!',
+    ' pfvpfvpvfpvf por favor por favooor. um som ou álbum que você gosta por favor!!',
+  );
 
   for (let length = 1; length <= plea.length && !isBusy(); length++) {
     wish.textContent = words + plea.slice(0, length);

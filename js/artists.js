@@ -4,13 +4,17 @@ const queueBefore = document.getElementById('queue-before');
 const queueWord = document.getElementById('queue-word');
 const queueAfter = document.getElementById('queue-after');
 
-const ideas = ['your favorite song', 'an album you love', 'a song to dance to', 'a song for rainy days'];
+const ideas = translate(
+  ['your favorite song', 'an album you love', 'a song to dance to', 'a song for rainy days'],
+  ['sua música favorita', 'um álbum que você ama', 'uma música pra dançar', 'um som pra dia chuvoso'],
+);
 let artists = [];
 let artistsLeft = []; // The ones who haven't shown up in this round
 let currentArtist; // If the line is showing one
 
+queueLine.ariaLabel = queueLine.innerText; // Screen readers shouldn't read letter by letter
 for (const words of [queueBefore, queueWord, queueAfter]) {
-  words.replaceChildren(...splitLetters(words.textContent));
+  words.replaceChildren(...splitLetters(words.innerText));
 }
 
 // Everyone shows up once, in a random order. Then they start over, in another one.
@@ -30,14 +34,16 @@ function pickIdea() {
 }
 
 function showNextWords() {
-  if (isBusy()) {
+  if (isBusy() || line !== queueLine) { // Only in its turn, if there are other lines
     return;
   }
 
   currentArtist = currentArtist ? null : pickArtist();
-  const isListening = currentTrackData?.is_playing;
-  queueBefore.replaceChildren(...splitLetters(isListening ? 'put ' : 'recommend me '));
-  queueAfter.replaceChildren(...splitLetters(isListening ? ' in my queue' : ''));
+  const [before, after] = currentTrackData?.is_playing
+    ? translate(['put ', ' in my queue'], ['põe ', ' na minha fila'])
+    : translate(['recommend me ', ''], ['me indica ', '']);
+  queueBefore.replaceChildren(...splitLetters(before));
+  queueAfter.replaceChildren(...splitLetters(after));
 
   const oldWidth = queueWord.offsetWidth;
   const word = document.createElement('span');

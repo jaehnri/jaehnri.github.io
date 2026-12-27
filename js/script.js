@@ -86,9 +86,11 @@ function updateProgressBar() {
     const progressBar = '='.repeat(playedChars) + '-'.repeat(remainingChars);
 
     if (currentTrackData.is_playing) {
-      explanationDiv.textContent = currentTrackData.picked_by_visitor ? 'Now listening, picked by a friend! :)' : 'Now listening:'
+      explanationDiv.textContent = currentTrackData.picked_by_visitor
+        ? translate('Now listening, picked by a friend! :)', 'Ouvindo agora, dica de um amigo! :)')
+        : translate('Now listening:', 'Ouvindo agora:');
     } else {
-      explanationDiv.textContent = 'Last played:'
+      explanationDiv.textContent = translate('Last played:', 'A última foi:');
     }
 
     progressBarDiv.textContent = `[${progressBar}]`;
@@ -116,7 +118,7 @@ function createSongLink(url, icon = '♪') {
   link.href = url;
   link.target = '_blank';
   link.textContent = icon;
-  link.title = 'listen on spotify';
+  link.title = translate('listen on spotify', 'ouvir no spotify');
   return link;
 }
 
@@ -132,6 +134,11 @@ function incrementProgressBar() {
     }
   }
 }
+
+document.getElementById('spotify').title = translate(
+  'thank you spotify for the api (they made me say it)',
+  'obrigado spotify pela api (eles me obrigaram a dizer isso)',
+);
 
 // Start with the song from the previous page, so it doesn't blink when changing pages. In the
 // first page, start with an empty bar.

@@ -1,9 +1,12 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
-<html>
+<html lang="en">
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="https://github.com/jaehnri.png">
   <title>Me</title>
+  <script src="/js/language.js"></script>
+  <script>document.title = translate('Me', 'Sobre mim');</script>
+  <link rel="stylesheet" type="text/css" href="/css/language.css">
   <link rel="stylesheet" type="text/css" href="/css/nav.css">
   <link rel="stylesheet" type="text/css" href="/css/now-playing.css">
   <link rel="stylesheet" type="text/css" href="/css/page-contents.css">
@@ -12,37 +15,38 @@
 </head>
 <body>
   <div id="nav">
-    <a href="/"> home </a>
-    <a href="/me/"> about </a>
-    <a href="/journal/"> journal
+    <a href="/"> <span lang="en">home</span><span lang="pt">início</span> </a>
+    <a href="/me/"> <span lang="en">about</span><span lang="pt">sobre</span> </a>
+    <a href="/journal/"> <span lang="en">journal</span><span lang="pt">diário</span>
       <span id="journal-circle">
         <svg viewBox="0 0 100 42"><path pathLength="1" d="M 63 5 C 38 0, 5 5, 4 19 C 3 34, 30 38, 54 37 C 80 36, 97 30, 96 19 C 95 7, 70 2, 40 6"/></svg>
-        <span>NEW!</span>
+        <span lang="en">NEW!</span><span lang="pt">NOVO!</span>
       </span>
     </a>
+    <a href="/hi/"> <span lang="en">say hi</span><span lang="pt">dá um oi</span> </a>
   </div>
 
   <div id="page-contents">
     <div id="content">
-      <b>Experience:</b>
+      <b><span lang="en">Experience:</span><span lang="pt">Experiência:</span></b>
       <ul>
-      <li> <b>work:</b>
+      <li> <b><span lang="en">work:</span><span lang="pt">trabalho:</span></b>
         google;
-        previously at ifood,
+        <span lang="en">previously at ifood</span><span lang="pt">antes no ifood</span>,
         <a href="https://github.com/rancher/opni/pulls?q=author%3Ajaehnri"><b>suse rancher</b></a>,
         <a href="https://mentorship.lfx.linuxfoundation.org/project/dd10bf62-53d1-4a96-bea2-65bbb78bd10e"><b>lfx</b></a>
       </li>
-      <li><b>academic:</b>
+      <li><b><span lang="en">academic:</span><span lang="pt">acadêmico:</span></b>
         universidade de são paulo,
-        <a href="https://sol.sbc.org.br/index.php/sbrc_estendido/article/view/24647">sbrc 2023 paper</a>
+        <a href="https://sol.sbc.org.br/index.php/sbrc_estendido/article/view/24647"><span lang="en">sbrc 2023 paper</span><span lang="pt">artigo no sbrc 2023</span></a>
       </li>
       <li> 
-        <b>resume:</b> 
+        <b><span lang="en">resume:</span><span lang="pt">currículo:</span></b> 
         <a href="/docs/CV_2024.pdf"><b>2025</b> </a>
       </li>
       </ul>
 
-      <b>Contributions:</b>
+      <b><span lang="en">Contributions:</span><span lang="pt">Contribuições:</span></b>
       <ul>
         <li>
           <b>kubernetes: </b>
@@ -66,7 +70,7 @@
         </li>
       </ul>
 
-      <b>Contact:</b>
+      <b><span lang="en">Contact:</span><span lang="pt">Contato:</span></b>
       <ul>
         <li>
           <b>e-mail:</b> <a href="mailto:contact.joaohenri@gmail.com">contact.joaohenri@gmail.com</a> </li>
@@ -85,7 +89,8 @@
       <div id="song-info"></div>
     </div>
   </div>
-  <a id="spotify" href="https://open.spotify.com" title="thank you spotify for the api (they made me say it)"><img src="/images/spotify.png" alt="Spotify" width="21" height="21"></a>
+  <a id="spotify" href="https://open.spotify.com"><img src="/images/spotify.png" alt="Spotify" width="21" height="21"></a>
+  <button id="language" type="button" onclick="changeLanguage()"><span lang="en">português</span><span lang="pt">english</span></button>
 <script src="/js/script.js"></script>
 </body>
 </html>

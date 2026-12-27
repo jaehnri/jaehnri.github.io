@@ -88,12 +88,12 @@ function closeDrawForm() {
 async function sendDrawing(event) {
   event.preventDefault();
   if (isBlank) {
-    drawAnswer.textContent = 'the paper is blank! draw something first :)';
+    drawAnswer.textContent = translate('the paper is blank! draw something first :)', 'o papel tá em branco! desenha alguma coisa antes :)');
     return;
   }
 
   drawForm.hidden = true; // So that nobody sends it twice
-  drawAnswer.textContent = 'sending...';
+  drawAnswer.textContent = translate('sending...', 'mandando...');
   const picture = drawPaper.toDataURL().split(',')[1]; // Only the base64 part
   const name = document.getElementById('draw-name').value;
   const message = document.getElementById('draw-message').value;
@@ -106,12 +106,18 @@ async function sendDrawing(event) {
     }
 
     closeDrawForm();
-    drawLine.replaceChildren(...splitLetters('draw another one? :)'));
-    drawAnswer.textContent = "thank you!! it'll show up here after i see it";
+    drawLine.replaceChildren(...splitLetters(translate('draw another one? :)', 'faz mais um? :)')));
+    drawAnswer.textContent = translate(
+      "thank you!! it'll show up in my journal after i see it",
+      'obrigado!! vai aparecer no meu diário assim que eu olhar',
+    );
   } catch (error) {
     console.error('Error sending the drawing:', error);
     drawForm.hidden = false;
-    drawAnswer.textContent = "oh no, i couldn't get your drawing :( maybe try again?";
+    drawAnswer.textContent = translate(
+      "oh no, i couldn't get your drawing :( maybe try again?",
+      'ah não, seu desenho não chegou aqui :( tenta de novo?',
+    );
   }
 }
 
@@ -127,5 +133,9 @@ drawForm.addEventListener('submit', sendDrawing);
 document.getElementById('draw-again').addEventListener('click', startOver);
 document.getElementById('draw-close').addEventListener('click', closeDrawForm);
 
-drawLine.replaceChildren(...splitLetters(drawLine.textContent));
-startShow(); // In acts.js
+document.getElementById('draw-message').placeholder = translate('wanna say something too?', 'quer falar alguma coisa também?');
+document.getElementById('draw-name').placeholder = translate('your name, if you want', 'seu nome, se quiser');
+drawLine.replaceChildren(...splitLetters(drawLine.innerText));
+if (!document.getElementById('queue')) {
+  startShow(); // In acts.js. Pages with the queue start it in artists.js.
+}
