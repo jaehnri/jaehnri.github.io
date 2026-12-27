@@ -1,4 +1,5 @@
-// Turns entries into pictures for my stories on Instagram, with the date, the title and the link.
+// Turns entries into pictures for my stories on Instagram, with the date and the title. The middle
+// stays empty for a link sticker, and Chuvi points at it.
 const storyLink = 'www.joaohenri.io/journal';
 
 function drawStory(entry) {
@@ -15,12 +16,12 @@ function drawStory(entry) {
 
   // Long titles break between words, in lines of up to 30 letters
   const title = getTitle(entry).replace(/(.{1,30})( |$)/g, '$1\n').trim();
-  const text = [formatDate(entry.date), title, storyLink].filter(Boolean).join('\n\n');
+  const text = [formatDate(entry.date), title].filter(Boolean).join('\n\n');
 
-  text.split('\n').forEach((line, i, lines) => {
-    const y = canvas.height / 2 + (i - (lines.length - 1) / 2) * 80;
-    context.fillText(line, canvas.width / 2, y, 900); // Squeezes a word that is wider than that
-  });
+  const write = (line, y) => context.fillText(line, canvas.width / 2, y, 900); // Squeezes wider words
+  text.split('\n').reverse().forEach((line, i) => write(line, 780 - i * 80)); // From the bottom up
+  write('↑', 1160);
+  write('(=^.^=)', 1240);
   return canvas;
 }
 
@@ -34,7 +35,7 @@ async function postToStories(entry) {
 
   const image = document.createElement('img');
   image.src = URL.createObjectURL(picture);
-  image.dataset.caption = 'the link is copied :) you can paste it in a link sticker';
+  image.dataset.caption = 'the link is copied :) paste it in a link sticker, right above chuvi';
   openPicture(image);
 
   if (navigator.canShare?.({ files: [picture] })) { // Some computers can't
