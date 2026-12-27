@@ -21,6 +21,15 @@ body > #page-contents > #content {
   right: 12px;
 }
 
+/* The door to the page where I write */
+#me {
+  bottom: 12px;
+  color: #555;
+  font-family: monospace;
+  left: 12px;
+  position: fixed;
+}
+
 /* Phones: fill the screen */
 @media (max-width: 680px) {
   /* At the end of the page, so that it doesn't cover the text */
@@ -28,6 +37,11 @@ body > #page-contents > #content {
     bottom: 4px;
     position: absolute;
     right: 4px;
+  }
+
+  #me {
+    padding-top: 12px;
+    position: static;
   }
 
   body {

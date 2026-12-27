@@ -64,6 +64,7 @@
   margin: 18px auto 0;
   max-width: 100%;
   min-height: 200px;
+  scroll-margin-top: 110px; /* Leaves the song of the home page on the screen */
   text-align: left;
   width: 46ch;
 }

@@ -1,0 +1,108 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="https://github.com/jaehnri.png">
+  <title>Say hi</title>
+  <script>
+    // I write in the journal here, if I'm logged in
+    if (localStorage.getItem('token')) {
+      location.replace('/write/');
+    }
+  </script>
+  <link rel="stylesheet" type="text/css" href="/css/acts.css">
+  <link rel="stylesheet" type="text/css" href="/css/nav.css">
+  <link rel="stylesheet" type="text/css" href="/css/draw.css">
+  <link rel="stylesheet" type="text/css" href="/css/journal.css">
+  <link rel="stylesheet" type="text/css" href="/css/now-playing.css">
+  <link rel="stylesheet" type="text/css" href="/css/queue.css">
+  <link rel="stylesheet" type="text/css" href="/css/page-contents.css">
+  <link rel="stylesheet" type="text/css" href="/css/style.css">
+  <script src="/js/circle.js"></script>
+</head>
+<body>
+  <div id="nav">
+    <a href="/"> home </a>
+    <a href="/me/"> about </a>
+    <a href="/journal/"> journal
+      <span id="journal-circle">
+        <svg viewBox="0 0 100 42"><path pathLength="1" d="M 63 5 C 38 0, 5 5, 4 19 C 3 34, 30 38, 54 37 C 80 36, 97 30, 96 19 C 95 7, 70 2, 40 6"/></svg>
+        <span>NEW!</span>
+      </span>
+    </a>
+    <a href="/hi/"> say hi </a>
+  </div>
+
+  <div id="page-contents">
+    <div id="queue">
+      <div id="queue-answer" role="status"></div>
+      <div class="stage">
+        <button id="queue-line" type="button" aria-label="recommend me a song or album you love">
+          <span id="queue-before">recommend me </span>
+          <span id="queue-word">a song or album you love</span><span id="queue-after">!!</span>
+        </button>
+        <div class="art" data-rows="3" aria-hidden="true"></div>
+      </div>
+      <form id="queue-form" hidden>
+        <label>
+          <span>recommend me</span>
+          <input id="queue-search" type="text" maxlength="250" placeholder="a song or an album" autocomplete="off">
+        </label>
+        <div id="queue-results"></div>
+        <button id="queue-close" type="button">never mind</button>
+      </form>
+    </div>
+
+    <div id="draw">
+      <div class="stage">
+        <button id="draw-line" type="button">draw something for me!!</button>
+        <div class="art" data-rows="3" aria-hidden="true"></div>
+      </div>
+      <form id="draw-form" hidden>
+        <canvas id="draw-paper" width="512" height="512"></canvas>
+        <textarea id="draw-message" rows="2" maxlength="500" placeholder="wanna say something too?"></textarea>
+        <input id="draw-name" maxlength="50" placeholder="your name, if you want">
+        <div class="buttons">
+          <button type="submit">send it</button>
+          <button id="draw-again" type="button">start over</button>
+          <button id="draw-close" type="button">never mind</button>
+        </div>
+      </form>
+      <div id="draw-answer" role="status"></div>
+    </div>
+
+    <div id="ask">
+      <div class="stage">
+        <button id="ask-line" type="button">say or ask something!!</button>
+        <div class="art" data-rows="3" aria-hidden="true"></div>
+      </div>
+      <form id="ask-form" hidden>
+        <textarea id="ask-text" rows="6" maxlength="2000" placeholder="a question, a secret, or just hi :)"></textarea>
+        <input id="ask-name" maxlength="50" placeholder="your name, if you want">
+        <div id="ask-readers"></div>
+        <div class="buttons">
+          <button type="submit">send it</button>
+          <button id="ask-secret" type="button"></button>
+          <button id="ask-close" type="button">never mind</button>
+        </div>
+      </form>
+      <div id="ask-answer" role="status"></div>
+    </div>
+
+    <div id="now-playing">
+      <div id="explanation"></div>
+      <div id="progress-bar"></div>
+      <div id="song-info"></div>
+    </div>
+  </div>
+  <a id="me" href="/write/">are you joão?</a>
+  <a id="spotify" href="https://open.spotify.com" title="thank you spotify for the api (they made me say it)"><img src="/images/spotify.png" alt="Spotify" width="21" height="21"></a>
+  <script src="/js/script.js"></script>
+  <script src="/js/entries.js"></script>
+  <script src="/js/queue.js"></script>
+  <script src="/js/acts.js"></script>
+  <script src="/js/artists.js"></script>
+  <script src="/js/draw.js"></script>
+  <script src="/js/ask.js"></script>
+</body>
+</html>

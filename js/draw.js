@@ -107,7 +107,7 @@ async function sendDrawing(event) {
 
     closeDrawForm();
     drawLine.replaceChildren(...splitLetters('draw another one? :)'));
-    drawAnswer.textContent = "thank you!! it'll show up here after i see it";
+    drawAnswer.textContent = "thank you!! it'll show up in my journal after i see it";
   } catch (error) {
     console.error('Error sending the drawing:', error);
     drawForm.hidden = false;
@@ -128,4 +128,6 @@ document.getElementById('draw-again').addEventListener('click', startOver);
 document.getElementById('draw-close').addEventListener('click', closeDrawForm);
 
 drawLine.replaceChildren(...splitLetters(drawLine.textContent));
-startShow(); // In acts.js
+if (!document.getElementById('queue')) {
+  startShow(); // In acts.js. Pages with the queue start it in artists.js.
+}
