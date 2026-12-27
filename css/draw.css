@@ -1,10 +1,15 @@
-#draw {
-  margin-bottom: 36px;
+#draw,
+#ask {
   text-align: center;
   width: 100%;
 }
 
-#draw-line {
+#ask {
+  margin-bottom: 36px;
+}
+
+#draw-line,
+#ask-line {
   background: none;
   border: 0;
   color: black;
@@ -14,14 +19,17 @@
   text-decoration: underline;
 }
 
-#draw-line:hover {
+#draw-line:hover,
+#ask-line:hover {
   color: #555;
 }
 
-/* The paper, the message and the name look like a single card */
+/* The paper, the message and the name look like a single card. So do the question and the name. */
 #draw-paper,
 #draw-message,
-#draw-name {
+#draw-name,
+#ask-text,
+#ask-name {
   border: 1px solid black;
   display: block;
   margin: 0 auto;
@@ -35,7 +43,9 @@
 }
 
 #draw-message,
-#draw-name {
+#draw-name,
+#ask-text,
+#ask-name {
   border-radius: 0;
   border-top: 0;
   box-sizing: content-box;
@@ -46,31 +56,52 @@
   text-align: center;
 }
 
+#ask-text,
+#ask-name {
+  box-sizing: border-box;
+  padding: 10px 1ch;
+  text-align: left;
+  width: min(48ch, 100%);
+}
+
+#ask-text {
+  border-top: 1px solid;
+}
+
+#ask-readers {
+  margin-top: 12px;
+}
+
 /* Thinner than what browsers do, so that it still looks like a card */
 #draw-message:focus,
-#draw-name:focus {
+#draw-name:focus,
+#ask-text:focus,
+#ask-name:focus {
   outline: 1px solid;
 }
 
-#draw .buttons {
+#draw .buttons,
+#ask .buttons {
   gap: 0 2ch;
   justify-content: center;
   margin-top: 6px;
 }
 
-#draw-answer {
+#draw-answer,
+#ask-answer {
   font-style: italic;
   text-wrap: balance;
 }
 
-#draw-answer:not(:empty) {
+#draw-answer:not(:empty),
+#ask-answer:not(:empty) {
   margin-top: 12px;
 }
 
 /* Phones: the paper is as wide as the page, unless it wouldn't fit on the screen. iPhones zoom in
    on inputs with smaller letters. */
 @media (max-width: 680px) {
-  #draw {
+  #ask {
     margin-bottom: 12px;
   }
 
@@ -86,7 +117,9 @@
   }
 
   #draw-message,
-  #draw-name {
+  #draw-name,
+  #ask-text,
+  #ask-name {
     font-size: 16px;
   }
 }

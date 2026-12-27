@@ -16,3 +16,8 @@
 [hidden] + .art {
   display: none;
 }
+
+/* A line hides while its form is open. So do the other lines, to leave people alone with it. */
+#page-contents:has(.stage > [hidden]) > :has(.stage):not(:has(.stage > [hidden])) {
+  display: none;
+}

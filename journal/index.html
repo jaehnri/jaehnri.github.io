@@ -39,6 +39,24 @@
       <div id="draw-answer" role="status"></div>
     </div>
 
+    <div id="ask">
+      <div class="stage">
+        <button id="ask-line" type="button">say or ask something!!</button>
+        <div class="art" data-rows="3" aria-hidden="true"></div>
+      </div>
+      <form id="ask-form" hidden>
+        <textarea id="ask-text" rows="6" maxlength="2000" placeholder="a question, a secret, or just hi :)"></textarea>
+        <input id="ask-name" maxlength="50" placeholder="your name, if you want">
+        <div id="ask-readers"></div>
+        <div class="buttons">
+          <button type="submit">send it</button>
+          <button id="ask-secret" type="button"></button>
+          <button id="ask-close" type="button">never mind</button>
+        </div>
+      </form>
+      <div id="ask-answer" role="status"></div>
+    </div>
+
     <div id="journal">. . .</div>
 
     <div id="now-playing">
@@ -53,5 +71,6 @@
   <script src="/js/journal.js"></script>
   <script src="/js/acts.js"></script>
   <script src="/js/draw.js"></script>
+  <script src="/js/ask.js"></script>
 </body>
 </html>
