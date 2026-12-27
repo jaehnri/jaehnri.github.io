@@ -69,12 +69,22 @@ const picturePattern = / *!\[(.*?)\]\(([\w-]+-(\d+)x(\d+)\.\w+)(?: (small|medium
 // Pictures without a blank line between them
 const groupPattern = new RegExp(`(${picturePattern.source}\n?)+`, 'g');
 
-// Blank lines separate the paragraphs. Pictures and groups of pictures always get a paragraph
-// of their own, even when there's text right before or after them.
+// Lines that start with >, like in old e-mails. It's how I quote the questions that I answer.
+const quotePattern = /(^>.*\n?)+/gm;
+
+// Blank lines separate the paragraphs. Pictures, groups of pictures and quotes always get a
+// paragraph of their own, even when there's text right before or after them.
 function createParagraphs(text) {
-  const paragraphs = text.replace(groupPattern, '\n\n$&\n\n').split(/\n\s*\n/);
+  const paragraphs = text
+    .replace(groupPattern, '\n\n$&\n\n')
+    .replace(quotePattern, '\n\n$&\n\n')
+    .split(/\n\s*\n/);
 
   return paragraphs.filter(Boolean).map(paragraph => {
+    if (paragraph.startsWith('>')) {
+      return createQuote(paragraph);
+    }
+
     const pictures = [...paragraph.matchAll(picturePattern)];
     if (pictures.length > 1) {
       return createGroup(pictures);
@@ -87,6 +97,15 @@ function createParagraphs(text) {
     p.textContent = paragraph;
     return p;
   });
+}
+
+// Each line on the screen starts with a >, even when a long one breaks. journal.css hides the
+// ones that are left over.
+function createQuote(paragraph) {
+  const quote = document.createElement('blockquote');
+  quote.textContent = paragraph.replace(/^> ?/gm, '');
+  quote.dataset.marks = '>'.repeat(paragraph.length);
+  return quote;
 }
 
 function createPicture(subtitle, name, width, height, size = 'medium', caption) {

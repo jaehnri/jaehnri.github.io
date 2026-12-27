@@ -92,7 +92,7 @@ function showPage() {
   if (editor.hidden) {
     showEditor();
   }
-  showDrawings();
+  showWaiting();
 }
 
 function showEditor() {
@@ -160,13 +160,12 @@ function growText() {
   entryText.style.height = `${entryText.scrollHeight}px`;
 }
 
-// Puts a picture or a group in a paragraph of its own, where the cursor is. The cursor goes
+// Puts pictures or a quote in a paragraph of their own, where the cursor is. The cursor goes
 // to the next paragraph.
-function insertPictures(names) {
+function insertParagraph(text) {
   const before = entryText.value.slice(0, entryText.selectionStart).trimEnd();
   const after = entryText.value.slice(entryText.selectionEnd).trimStart();
-  const pictures = names.map(name => `![](${name})`).join('\n');
-  const untilCursor = [before, pictures].filter(Boolean).join('\n\n') + '\n\n';
+  const untilCursor = [before, text].filter(Boolean).join('\n\n') + '\n\n';
 
   entryText.value = untilCursor + after;
   entryText.setSelectionRange(untilCursor.length, untilCursor.length);
@@ -244,14 +243,18 @@ document.getElementById('publish-button').addEventListener('click', async () => 
     return;
   }
 
-  const entry = getEntry();
+  const { answers = [], ...entry } = getEntry();
   editorAnswer.textContent = 'publishing...';
 
   try {
     await send('PUT', `/${entry.id}`, JSON.stringify(entry));
+    for (const id of answers) {
+      await send('DELETE', `/questions/${id}`);
+    }
     closeEntry();
     editorAnswer.textContent = "it's in the journal :)";
     showEntries();
+    showWaiting();
   } catch (error) {
     console.error('Error publishing:', error);
     editorAnswer.textContent = "oh no, i couldn't publish it :( the text is still here, maybe try again?";
@@ -280,7 +283,7 @@ pictureInput.addEventListener('change', async () => {
       names.push(name);
     }
 
-    insertPictures(names);
+    insertParagraph(names.map(name => `![](${name})`).join('\n'));
     editorAnswer.textContent = names.length > 1
       ? "they're a group now :) an empty line separates them. in the preview, click one to write its caption"
       : 'in the preview, you can choose its size, write a subtitle, and click it to write a caption :)';
@@ -351,32 +354,70 @@ async function deleteEntry(entry) {
   }
 }
 
-// Drawings from visitors, which wait here until I approve them
+// Questions and drawings from visitors, which wait here until I answer or approve them
 
-async function showDrawings() {
+async function showWaiting() {
   try {
-    const response = await send('GET', '/drawings');
-    const drawings = await response.json();
-    waiting.replaceChildren(...drawings.map(({ id, time, name, message, picture }) => addButtons(
-      createEntry({ date: getDate(new Date(time)), title: `${name || 'someone'} drew this for you!!`, text: message || '', drawing: picture }),
-      createButton('put it in the journal', () => finishDrawing('POST', `/drawings/${id}/approve`)),
-      createButton('throw it away', () => confirm('throw it away forever?') && finishDrawing('DELETE', `/drawings/${id}`)),
-    )));
+    const questions = await send('GET', '/questions');
+    const drawings = await send('GET', '/drawings');
+    waiting.replaceChildren(
+      ...(await questions.json()).map(createQuestion),
+      ...(await drawings.json()).map(createDrawing),
+    );
   } catch (error) {
-    console.error('Error fetching the drawings:', error);
+    console.error('Error fetching what visitors sent:', error);
     // If I'm not logged in, the page is already asking for it
-    waiting.textContent = login.hidden ? "oh no, i can't find the drawings right now :(" : '';
+    waiting.textContent = login.hidden ? "oh no, i can't find the questions and the drawings right now :(" : '';
   }
 }
 
-async function finishDrawing(method, path) {
+function createQuestion(question) {
+  const { id, time, name, text, is_secret } = question;
+  const title = `${name || 'someone'} ${is_secret ? 'told you a secret' : 'asked you something'}!!`;
+
+  const buttons = [
+    createButton('answer it', () => answerQuestion(question)),
+    createButton('throw it away', () => throwAway(`/questions/${id}`)),
+  ];
+  return addButtons(
+    createEntry({ date: getDate(new Date(time)), title, text }),
+    ...(is_secret ? buttons.slice(1) : buttons), // Secrets can't be answered
+  );
+}
+
+function createDrawing({ id, time, name, message, picture }) {
+  return addButtons(
+    createEntry({ date: getDate(new Date(time)), title: `${name || 'someone'} drew this for you!!`, text: message || '', drawing: picture }),
+    createButton('put it in the journal', () => finish('POST', `/drawings/${id}/approve`)),
+    createButton('throw it away', () => throwAway(`/drawings/${id}`)),
+  );
+}
+
+// Quotes a question in the editor, and I write the answer below it. The draft remembers which
+// questions it answers, because they only leave the list when I publish it.
+function answerQuestion({ id, name, text }) {
+  currentEntry = { ...currentEntry, answers: [...(currentEntry.answers || []), id] };
+  const signedText = name ? `${name}: ${text}` : text;
+  insertParagraph(signedText.replace(/^/gm, '> '));
+  showPreview(false);
+  entryText.focus({ preventScroll: true });
+  editor.scrollIntoView();
+}
+
+function throwAway(path) {
+  if (confirm('throw it away forever?')) {
+    finish('DELETE', path);
+  }
+}
+
+async function finish(method, path) {
   try {
     await send(method, path, JSON.stringify({ date: getDate(new Date()) }));
   } catch (error) {
-    console.error('Error with the drawing:', error);
+    console.error('Error with something from a visitor:', error);
     alert("oh no, it didn't work :( maybe try again?");
   }
-  showDrawings();
+  showWaiting();
   showEntries();
 }
 

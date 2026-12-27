@@ -1,11 +1,12 @@
-// The line that invites people to do something does these acts to get their attention, in this
-// order. It's about my queue in the home page, and about drawings in the journal.
+// The lines that invite people to do something do these acts to get their attention, in this
+// order. In pages with more than one line, they take turns.
 const acts = [flipLine, walkCat, beatLine, runLights, walkCapital];
 const rainbow = ['#e00000', '#e87000', '#c79a00', '#009a2b', '#0066ff', '#5b2ee0', '#c000c0'];
 const pause = 1300; // Milliseconds. There are two pauses between the acts.
 
-const line = document.querySelector('.stage button');
-const art = document.querySelector('.stage .art');
+// The ones of the current act
+let line = document.querySelector('.stage button');
+let art = document.querySelector('.stage .art');
 
 // Each letter has its own element, so that the acts can change them one by one
 function splitLetters(text) {
@@ -41,6 +42,7 @@ async function startShow(changeWords = () => {}) {
     changeWords();
 
     await wait(pause);
+    pickLine(nextAct);
     if (!isBusy()) {
       await acts[nextAct](changeWords);
       nextAct = (nextAct + 1) % acts.length;
@@ -52,9 +54,17 @@ function wait(time) {
   return new Promise(resolve => setTimeout(resolve, time));
 }
 
-// The line keeps still while it's hidden, or while someone is about to click it
+// The acts go from line to line
+function pickLine(act) {
+  const stages = document.querySelectorAll('.stage');
+  const stage = stages[act % stages.length];
+  line = stage.querySelector('button');
+  art = stage.querySelector('.art');
+}
+
+// The lines keep still while a form is open, or while someone is about to click one of them
 function isBusy() {
-  return line.hidden || line.matches(':hover, :focus-visible');
+  return document.querySelector('.stage button:is([hidden], :hover, :focus-visible)') !== null;
 }
 
 // A capital letter walks through the line and leaves a rainbow behind
