@@ -67,10 +67,22 @@
   margin-top: 12px;
 }
 
-/* Phones: iPhones zoom in on inputs with smaller letters */
+/* Phones: the paper is as wide as the page, unless it wouldn't fit on the screen. iPhones zoom in
+   on inputs with smaller letters. */
 @media (max-width: 680px) {
   #draw {
     margin-bottom: 12px;
+  }
+
+  #draw-paper,
+  #draw-message,
+  #draw-name {
+    box-sizing: border-box;
+    width: clamp(256px, 80svh, 100%);
+  }
+
+  #draw-paper {
+    height: auto;
   }
 
   #draw-message,
