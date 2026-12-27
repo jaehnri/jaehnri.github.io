@@ -1,10 +1,13 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
-<html>
+<html lang="en">
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="https://github.com/jaehnri.png">
   <title>Journal</title>
+  <script src="/js/language.js"></script>
+  <script>document.title = translate('Journal', 'Diário');</script>
   <link rel="stylesheet" type="text/css" href="/css/acts.css">
+  <link rel="stylesheet" type="text/css" href="/css/language.css">
   <link rel="stylesheet" type="text/css" href="/css/nav.css">
   <link rel="stylesheet" type="text/css" href="/css/draw.css">
   <link rel="stylesheet" type="text/css" href="/css/journal.css">
@@ -15,26 +18,26 @@
 </head>
 <body>
   <div id="nav">
-      <a href="/"> home </a>
-      <a href="/me/"> about </a>
-      <a href="/journal/"> journal </a>
-      <a href="/hi/"> say hi </a>
+      <a href="/"> <span lang="en">home</span><span lang="pt">início</span> </a>
+      <a href="/me/"> <span lang="en">about</span><span lang="pt">sobre</span> </a>
+      <a href="/journal/"> <span lang="en">journal</span><span lang="pt">diário</span> </a>
+      <a href="/hi/"> <span lang="en">say hi</span><span lang="pt">dá um oi</span> </a>
   </div>
   
   <div id="page-contents">
     <div id="draw">
       <div class="stage">
-        <button id="draw-line" type="button">draw something for me!!</button>
+        <button id="draw-line" type="button"><span lang="en">draw something for me!!</span><span lang="pt">faz um desenho pra mim!!</span></button>
         <div class="art" data-rows="3" aria-hidden="true"></div>
       </div>
       <form id="draw-form" hidden>
         <canvas id="draw-paper" width="512" height="512"></canvas>
-        <textarea id="draw-message" rows="2" maxlength="500" placeholder="wanna say something too?"></textarea>
-        <input id="draw-name" maxlength="50" placeholder="your name, if you want">
+        <textarea id="draw-message" rows="2" maxlength="500"></textarea>
+        <input id="draw-name" maxlength="50">
         <div class="buttons">
-          <button type="submit">send it</button>
-          <button id="draw-again" type="button">start over</button>
-          <button id="draw-close" type="button">never mind</button>
+          <button type="submit"><span lang="en">send it</span><span lang="pt">mandar</span></button>
+          <button id="draw-again" type="button"><span lang="en">start over</span><span lang="pt">recomeçar</span></button>
+          <button id="draw-close" type="button"><span lang="en">never mind</span><span lang="pt">deixa pra lá</span></button>
         </div>
       </form>
       <div id="draw-answer" role="status"></div>
@@ -42,17 +45,17 @@
 
     <div id="ask">
       <div class="stage">
-        <button id="ask-line" type="button">say or ask something!!</button>
+        <button id="ask-line" type="button"><span lang="en">say or ask something!!</span><span lang="pt">fala ou pergunta alguma coisa!!</span></button>
         <div class="art" data-rows="3" aria-hidden="true"></div>
       </div>
       <form id="ask-form" hidden>
-        <textarea id="ask-text" rows="6" maxlength="2000" placeholder="a question, a secret, or just hi :)"></textarea>
-        <input id="ask-name" maxlength="50" placeholder="your name, if you want">
+        <textarea id="ask-text" rows="6" maxlength="2000"></textarea>
+        <input id="ask-name" maxlength="50">
         <div id="ask-readers"></div>
         <div class="buttons">
-          <button type="submit">send it</button>
+          <button type="submit"><span lang="en">send it</span><span lang="pt">mandar</span></button>
           <button id="ask-secret" type="button"></button>
-          <button id="ask-close" type="button">never mind</button>
+          <button id="ask-close" type="button"><span lang="en">never mind</span><span lang="pt">deixa pra lá</span></button>
         </div>
       </form>
       <div id="ask-answer" role="status"></div>
@@ -66,7 +69,8 @@
         <div id="song-info"></div>
     </div>
   </div>
-  <a id="spotify" href="https://open.spotify.com" title="thank you spotify for the api (they made me say it)"><img src="/images/spotify.png" alt="Spotify" width="21" height="21"></a>
+  <a id="spotify" href="https://open.spotify.com"><img src="/images/spotify.png" alt="Spotify" width="21" height="21"></a>
+  <button id="language" type="button" onclick="changeLanguage()"><span lang="en">português</span><span lang="pt">english</span></button>
   <script src="/js/script.js"></script>
   <script src="/js/entries.js"></script>
   <script src="/js/journal.js"></script>

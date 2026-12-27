@@ -1,10 +1,12 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
-<html>
+<html lang="en">
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="https://github.com/jaehnri.png">
   <title>J J</title>
+  <script src="js/language.js"></script>
   <link rel="stylesheet" type="text/css" href="css/acts.css">
+  <link rel="stylesheet" type="text/css" href="css/language.css">
   <link rel="stylesheet" type="text/css" href="css/nav.css">
   <link rel="stylesheet" type="text/css" href="css/now-playing.css">
   <link rel="stylesheet" type="text/css" href="css/queue.css">
@@ -14,15 +16,15 @@
 </head>
 <body>
   <div id="nav">
-    <a href="/"> home </a>
-    <a href="/me/"> about </a>
-    <a href="/journal/"> journal
+    <a href="/"> <span lang="en">home</span><span lang="pt">início</span> </a>
+    <a href="/me/"> <span lang="en">about</span><span lang="pt">sobre</span> </a>
+    <a href="/journal/"> <span lang="en">journal</span><span lang="pt">diário</span>
       <span id="journal-circle">
         <svg viewBox="0 0 100 42"><path pathLength="1" d="M 63 5 C 38 0, 5 5, 4 19 C 3 34, 30 38, 54 37 C 80 36, 97 30, 96 19 C 95 7, 70 2, 40 6"/></svg>
-        <span>NEW!</span>
+        <span lang="en">NEW!</span><span lang="pt">NOVO!</span>
       </span>
     </a>
-    <a href="/hi/"> say hi </a>
+    <a href="/hi/"> <span lang="en">say hi</span><span lang="pt">dá um oi</span> </a>
   </div>
 
   <div id="page-contents">
@@ -43,24 +45,25 @@
     <div id="queue">
       <div id="queue-answer" role="status"></div>
       <div class="stage">
-        <button id="queue-line" type="button" aria-label="recommend me a song or album you love, it would make my day">
-          <span id="queue-before">recommend me </span>
-          <span id="queue-word">a song or album you love</span><span id="queue-after">!!</span>
-          <span id="queue-wish">it would make my day!! :)</span>
+        <button id="queue-line" type="button">
+          <span id="queue-before"><span lang="en">recommend me </span><span lang="pt">me indica </span></span>
+          <span id="queue-word"><span lang="en">a song or album you love</span><span lang="pt">um som ou álbum que você ama</span></span><span id="queue-after">!!</span>
+          <span id="queue-wish"><span lang="en">it would make my day!! :)</span><span lang="pt">ia alegrar meu dia!! :)</span></span>
         </button>
         <div class="art" data-rows="4" aria-hidden="true"></div>
       </div>
       <form id="queue-form" hidden>
         <label>
-          <span>recommend me</span>
-          <input id="queue-search" type="text" maxlength="250" placeholder="a song or an album" autocomplete="off">
+          <span lang="en">recommend me</span><span lang="pt">me indica</span>
+          <input id="queue-search" type="text" maxlength="250" autocomplete="off">
         </label>
         <div id="queue-results"></div>
-        <button id="queue-close" type="button">never mind</button>
+        <button id="queue-close" type="button"><span lang="en">never mind</span><span lang="pt">deixa pra lá</span></button>
       </form>
     </div>
   </div>
-  <a id="spotify" href="https://open.spotify.com" title="thank you spotify for the api (they made me say it)"><img src="/images/spotify.png" alt="Spotify" width="21" height="21"></a>
+  <a id="spotify" href="https://open.spotify.com"><img src="/images/spotify.png" alt="Spotify" width="21" height="21"></a>
+  <button id="language" type="button" onclick="changeLanguage()"><span lang="en">português</span><span lang="pt">english</span></button>
   <script src="js/script.js"></script>
   <script src="js/queue.js"></script>
   <script src="js/acts.js"></script>

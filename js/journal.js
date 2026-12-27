@@ -5,7 +5,7 @@ const journal = document.getElementById('journal');
 function showEntries(text) {
   const entries = bundleDrawings(JSON.parse(text));
   if (entries.length === 0) {
-    journal.textContent = 'nothing here yet, but come back soon :)';
+    journal.textContent = translate('nothing here yet, but come back soon :)', 'nada por aqui ainda, mas volta logo :)');
   } else {
     journal.replaceChildren(...entries.map((entry, i) => createEntry(entry, entries[i - 1])));
   }
@@ -49,6 +49,9 @@ fetch(journalURL)
   .catch(error => {
     console.error('Error fetching the journal:', error);
     if (!savedEntries) {
-      journal.textContent = "oh no, i can't find my journal right now :( maybe try again later?";
+      journal.textContent = translate(
+        "oh no, i can't find my journal right now :( maybe try again later?",
+        'ah não, não tô achando meu diário :( tenta de novo mais tarde?',
+      );
     }
   });

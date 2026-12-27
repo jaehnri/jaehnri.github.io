@@ -51,7 +51,7 @@ function createHeader(entry) {
 // Drawings are from visitors, who can sign them
 function getTitle(entry) {
   if (entry.drawing && !entry.title) {
-    return `from ${entry.name || 'a friend'}`;
+    return translate(`from ${entry.name || 'a friend'}`, `de ${entry.name || 'um amigo'}`);
   }
   return entry.title || '';
 }
@@ -59,7 +59,7 @@ function getTitle(entry) {
 // 2026-12-21 becomes 21 December 2026
 function formatDate(date) {
   // A date alone is midnight in UTC, which is still the day before in Brazil
-  return new Date(date).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+  return new Date(date).toLocaleDateString(translate('en-GB', 'pt-BR'), { dateStyle: 'long', timeZone: 'UTC' });
 }
 
 // Like ![my cat](abc-800x600.jpeg small){he hates baths}. Only the name is mandatory. The subtitle
@@ -141,7 +141,7 @@ function createRows(pictures) {
 }
 
 // A drawing with the name of who drew it. Their message shows up when someone clicks it.
-function createSmallDrawing({ drawing, name = 'a friend', text }) {
+function createSmallDrawing({ drawing, name = translate('a friend', 'um amigo'), text }) {
   const signature = document.createElement('figcaption');
   signature.textContent = name;
 
@@ -163,7 +163,7 @@ function createImage(subtitle, name, width, height, caption = '') {
 
   const link = document.createElement('a');
   link.href = image.src;
-  link.ariaLabel = 'open this picture';
+  link.ariaLabel = translate('open this picture', 'abrir a imagem');
   link.append(image);
   link.addEventListener('click', event => {
     event.preventDefault();
