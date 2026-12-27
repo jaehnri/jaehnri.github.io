@@ -37,7 +37,7 @@ function createHeader(entry) {
 // Drawings are from visitors, who can sign them
 function getTitle(entry) {
   if (entry.drawing && !entry.title) {
-    return `from ${entry.name || 'a friend'} :)`;
+    return `from ${entry.name || 'a friend'}`;
   }
   return entry.title || '';
 }
